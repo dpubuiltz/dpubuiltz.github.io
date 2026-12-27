@@ -2,7 +2,7 @@
 window.DATA = {
   github: "dpubuiltz",
   email: "deepu200713@gmail.com",
-  linkedin: "https://www.linkedin.com/in/gnanadeep-bale-389979449",
+  linkedin: "https://www.linkedin.com/in/dpubuiltz",
   instagram: "https://www.instagram.com/00_g.n.d.p_003/",
 
   // The sliding panels. art: "shelves" | "city" | "tree" | "crane"
