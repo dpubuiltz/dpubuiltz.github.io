@@ -45,7 +45,7 @@ gsap.ticker.add(t => { for (const o of live) if (o.on) o.fn(t); });
 /* the particle world */
 const phone = matchMedia('(max-width:820px)').matches;
 try {
-  const N = phone ? 42000 : 90000, fx = new FX($('#fx'), N, { dpr: phone ? 1.6 : 1.5 }); window.fx = fx;
+  const N = phone ? 45000 : 140000, fx = new FX($('#fx'), N, { dpr: phone ? 1.6 : 1.5 }); if (phone) { fx.hd = 2.4; fx.hq = 80; } window.fx = fx;
   $('#count').textContent = N.toLocaleString('en-IN'); if (calm) fx.trail = 0;
   const place = {
     name: (w, a) => ({ o: [0, 0, 0], r: [0, 0, 0], sc: a * 1.6, d: .95 }),
@@ -55,7 +55,7 @@ try {
     land: (w, a) => ({ o: w ? [a * .98, -.1, 0] : [0, .62, -.2], r: [.55, .55, 0], sc: w ? .84 : Math.min(.68, a * 1.1), d: 1, y: .08 }),
     door: (w, a) => ({ o: w ? [a * .74, 0, .1] : [0, .78, -.4], r: [.1, -.42, 0], sc: w ? 1.12 : .6, d: 1.05, y: .05 }),
     dust: (w, a) => ({ o: [0, 0, 0], r: [.1, .4, 0], sc: Math.max(1, a * .75), d: .42, y: .03 }),
-    hole: (w, a) => ({ o: [0, w ? .1 : .16, 0], r: [.085, 0, w ? -.1 : -.16], sc: w ? 1.3 : Math.min(1, a * 1.8), d: 1, sp: .34 })
+    hole: (w, a) => ({ o: [0, 0, 0], r: [.1, .4, 0], sc: Math.max(1, a * .75), d: .3 })
   };
   let stops = [];
   const measure = () => {
@@ -68,13 +68,20 @@ try {
   addEventListener('pointerdown', e => { fx.over = 1; fx.M = fx.m = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2]; });
   for (const n of ['pointercancel', 'blur']) addEventListener(n, () => fx.over = 0); addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') fx.over = 0; }); root.addEventListener('pointerleave', () => fx.over = 0);
 
+  const boom = (x, y) => { if (!calm) { fx.sk = [x, y, 0]; } }; let vy = 0, oy = scrollY, last = performance.now();
+  addEventListener('click', e => { if (!e.target.closest('a,button,li')) boom(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); });
   const intro = { v: calm ? 3 : 0 }; let began = calm, sy = scrollY, px = 0, py = 0, slow = 0, tp = 0;
-  const scene = (k, t) => { const w = fx.asp > .95, s = place[k](w, fx.asp); s.k = k; s.r = [s.r[0] - py * .1, s.r[1] + Math.sin(t * .22) * (s.y || 0) + px * .16, s.r[2]]; return s; };
+  const scene = (k, t) => { const w = fx.asp > .95, s = place[k](w, fx.asp); s.k = k === 'hole' ? 'dust' : k; s.r = [s.r[0] - py * .1, s.r[1] + Math.sin(t * .22) * (s.y || 0) + px * .16, s.r[2]]; return s; };
   gsap.ticker.add(time => {
     if (document.hidden || !fx.T) return; root.classList.add('gl'); const t = calm ? 4 : time;
-    if (fx.ready && !began) { began = true; gsap.to(intro, { v: 3, duration: 4.6, ease: 'power1.inOut', delay: .1 }); }
+    if (fx.ready && !began) { began = true; gsap.to(intro, { v: 3, duration: 4.6, ease: 'power1.inOut', delay: .1, onComplete: () => { if (scrollY < innerHeight * .4) boom(0, 0); } }); }
     if (!calm) { const dt = time - tp; tp = time; slow = dt > .026 && dt < .3 ? slow + 1 : Math.max(0, slow - .5); if (slow > 45 && fx.n > 26000) { fx.n = fx.n * .7 | 0; slow = 0; } }
-    sy = scrollY; const [mx, my] = fx.M[0] > 8 || phone ? [0, 0] : fx.M; px += (mx - px) * .04; py += (my - py) * .04;
+    sy = scrollY; const now = performance.now(), dt = Math.min(20, (now - last) * .06); last = now; fx.dt = dt; if (fx.sk[2] < 9) fx.sk[2] += Math.min(3, dt) / 60; vy += (Math.abs(sy - oy) / innerHeight / Math.max(.4, dt) - vy) * (1 - Math.pow(.88, dt)); oy = sy; fx.warp = calm ? 0 : Math.min(.03, vy * .55);
+    const [mx, my] = fx.M[0] > 8 || phone ? [0, 0] : fx.M; px += (mx - px) * .04; py += (my - py) * .04;
+    const w = fx.asp > .95, near = (k, f = 1) => { const s = stops.find(s => s.k === k); return s ? gsap.utils.clamp(0, 1, 1 - Math.max(s.a - sy, sy - s.b) / (innerHeight * f)) : 0; }, top = near('name', .6), dr = near('door', .7), ho = near('hole', .9);
+    fx.refl = top * gsap.utils.clamp(0, 1, intro.v - 1.6); fx.floor = w ? .335 : .345; fx.ray = Math.max(top * .8, dr * .9, ho * .12);
+    fx.light = ho > .3 ? [w ? .73 : .5, w ? .5 : .68] : dr > .1 ? [w ? .73 : .5, w ? .52 : .74] : [.5 + px * .16, .5 + py * .1];
+    fx.hole = ho * ho * (3 - 2 * ho); fx.hs = { ctr: [(w ? fx.asp * .46 : 0) + px * .03, (w ? .02 : .4) + (1 - fx.hole) * -.5], zoom: (w ? 1.12 : Math.min(1, fx.asp * 1.75)) * (.45 + .55 * fx.hole), roll: w ? .2 : .26, inc: .15 + py * .05 };
     if (intro.v < 3 && sy < innerHeight * .5) { const L = ['dust', 'n0', 'n1', 'name'], i = Math.min(2, intro.v | 0), at = k => { const s = scene(k === 'dust' ? 'dust' : 'name', t); s.k = k; if (k === 'n0') s.d = .6; return s; }; return fx.draw(at(L[i]), at(L[i + 1]), intro.v - i, t); }
     if (!fx.ready) return fx.draw(scene('dust', t), scene('dust', t), 0, t);
     let i = 0; while (i < stops.length - 1 && sy >= stops[i + 1].a) i++;
