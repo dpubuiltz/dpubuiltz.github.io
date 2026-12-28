@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; frame-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Edit my site</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+<header>
+  <p class="logo">Edit my site</p>
+  <p id="state" role="status"></p>
+  <div class="acts"><button id="undo" type="button" disabled>Undo</button><button id="see" type="button">Preview</button><button id="publish" type="button" class="main" disabled>Publish</button><button id="who" type="button">Sign in</button></div>
+</header>
+<div class="all">
+  <nav id="nav" aria-label="Parts of the site"></nav>
+  <main id="form" tabindex="-1"></main>
+  <aside id="view"><div class="size"><button type="button" data-w="desktop" aria-pressed="true">Laptop</button><button type="button" data-w="phone" aria-pressed="false">Phone</button></div><div id="frame"><iframe title="Preview of the site"></iframe></div></aside>
+</div>
+<dialog id="sign"></dialog>
+<dialog id="icons"></dialog>
+<script type="module" src="admin.js?v=1"></script>
+</body>
+</html>

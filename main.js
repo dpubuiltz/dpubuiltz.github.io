@@ -1,28 +1,13 @@
-{
-const D = window.DATA, $ = s => document.querySelector(s), root = document.documentElement;
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+import { build, contact, content, count, esc, goLive } from './page.js?v=20';
+const D = await content(), $ = s => document.querySelector(s), root = document.documentElement, preview = new URLSearchParams(location.search).has('preview');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* content */
-const day = D.leetcodeStart ? Math.floor((Date.now() - new Date(D.leetcodeStart + 'T00:00')) / 864e5) + 1 : 0; if (day > 0) D.projects.find(p => p.shape === 'year').status = `Day ${Math.min(day, 365)} of 365`;
-const cards = D.projects.map(p => `<section class="proj${p.clip ? ' clip' : ''}" data-k="${esc(p.shape)}"><div><span class="st">${esc(p.status)}</span><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>${p.url ? `<a class="go" href="${esc(p.url)}">${esc(p.link || 'Open it')}</a>` : ''}${p.clip ? `<a class="screen" href="${esc(p.url)}" tabindex="-1" aria-hidden="true"><picture><source media="(prefers-reduced-motion: reduce)" srcset="${esc(p.clip)}-still.webp"><img src="${esc(p.clip)}.webp" width="1500" height="810" loading="lazy" alt=""></picture></a>` : ''}</div></section>`);
-cards.push(`<section class="plan" id="plan" data-k="plan" style="--n:${D.plan.length}"><div><h2>Building next</h2><p>${esc(D.planNote)}</p><ol>${D.plan.map(p => `<li><h3><button>${esc(p.title)}</button></h3><div><div><p>${esc(p.text)}</p><span>${esc(p.tools)}</span></div></div></li>`).join('')}</ol></div></section>`);
-$('#work').innerHTML = cards.join('');
-$('#pit').innerHTML = D.skills.map(s => `<li>${esc(s)}</li>`).join('');
-$('#years').innerHTML = D.journey.map(j => `<li class="${j.year === 'Next' ? 'next' : ''}"><b>${esc(j.year)}</b><div><h3>${esc(j.title)}</h3><p>${esc(j.text)}</p></div></li>`).join('');
-$('#yr').textContent = new Date().getFullYear(); $('#mail').textContent = D.email;
-document.querySelectorAll('[data-link]').forEach(a => a.href = a.dataset.link === 'github' ? `https://github.com/${D.github}` : D[a.dataset.link]);
-$('#copy').onclick = async () => {
-  try { await navigator.clipboard.writeText(D.email); $('#copied').textContent = 'Copied'; setTimeout(() => $('#copied').textContent = 'Copy', 2000); }
-  catch { location.href = `mailto:${D.email}`; }
-};
-fetch(`https://api.github.com/users/${D.github}/repos?sort=pushed&per_page=20`).then(r => r.ok ? r.json() : []).then(l => {
-  l = l.filter(r => !r.fork && r.name !== D.github && r.name !== `${D.github}.github.io`).slice(0, 5);
-  if (!l.length) return;
-  $('#repoList').innerHTML = l.map(r => `<a href="${esc(r.html_url)}"><b>${esc(r.name)}</b><span>${esc(r.description || r.language)}</span></a>`).join('');
-  $('#repos').hidden = false; ScrollTrigger.refresh();
-}).catch(() => {});
+const day = D.live?.leetcodeStart ? Math.floor((Date.now() - new Date(D.live.leetcodeStart + 'T00:00')) / 864e5) + 1 : 0;
+if (day > 0) for (const s of D.sections) for (const p of s.type === 'projects' ? s.items : []) if (p.shape === 'year') p.status = `Day ${Math.min(day, 365)} of 365`;
+build(D); contact(D); if (!preview) count(D);
+goLive(D, () => ScrollTrigger.refresh()).catch(() => {});
 
 /* menu */
 const mb = $('#menuBtn'), menu = $('#menu');
@@ -42,21 +27,17 @@ document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click
 let last = 0; addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - last) > 6) { $('#bar').classList.toggle('up', y > last && y > 200 && !menu.classList.contains('on')); last = y; } }, { passive: true });
 
 /* the planner: scroll walks the list, and the particles build whichever project is open */
-const plan = $('#plan'), items = [...plan.querySelectorAll('li')];
-const span = () => { const y = plan.getBoundingClientRect().top + scrollY; return { y, step: (plan.offsetHeight - innerHeight) / (items.length - 1) }; };
-let open = -1; const pick = () => { const { y, step } = span(), i = clamp(Math.round((scrollY - y) / step), 0, items.length - 1); if (i === open) return; open = i; items.forEach((l, j) => { l.classList.toggle('on', j === i); l.querySelector('button').setAttribute('aria-expanded', j === i); }); };
+const plan = $('.plan'), items = plan ? [...plan.querySelectorAll('li')] : [];
+const span = () => { const y = plan.getBoundingClientRect().top + scrollY; return { y, step: (plan.offsetHeight - innerHeight) / Math.max(1, items.length - 1) }; };
+let open = -1; const pick = () => { if (!plan) return; const { y, step } = span(), i = clamp(Math.round((scrollY - y) / (step || 1)), 0, items.length - 1); if (i === open) return; open = i; items.forEach((l, j) => { l.classList.toggle('on', j === i); l.querySelector('button').setAttribute('aria-expanded', j === i); }); };
 items.forEach((l, i) => l.querySelector('button').onclick = () => { const { y, step } = span(); glide(y + i * step); });
 addEventListener('scroll', pick, { passive: true }); addEventListener('resize', pick); pick();
-
-/* one loop: anything on screen gets a frame */
-const live = [];
-const run = (el, fn) => { const o = { fn, on: false }; new IntersectionObserver(e => o.on = e.at(-1).isIntersecting).observe(el); live.push(o); };
-gsap.ticker.add(t => { for (const o of live) if (o.on) o.fn(t); });
 
 /* the particle world */
 const phone = matchMedia('(max-width:820px)').matches;
 try {
-  const N = phone ? 40000 : 110000, fx = new FX($('#fx'), N, { dpr: phone ? 1.6 : 1.5 }); window.fx = fx;
+  if (D.site.particles === false) throw 0;
+  const N = phone ? 40000 : 110000, fx = new FX($('#fx'), N, { dpr: phone ? 1.6 : 1.5 }); window.fx = fx; fx.colors(D.site.background, D.site.accent);
   if (calm) fx.trail = 0;
   const place = {
     field: (w, a) => ({ o: [0, w ? -.74 : -.4, 0], r: [.27, 0, 0], sc: 1, d: .8, sp: 1 }),
@@ -70,9 +51,10 @@ try {
   Object.assign(place, { year: side(1.02, [.3, .2, -.12], .9), chart: side(.88, [.22, -.42, 0], .87), digit: side(.86, [.12, -.88, 0], .88, 1, .1), cards: side(.95, [.06, -.38, 0], .88), pages: side(.98, [.12, -.62, 0], .88), code: side(.86, [.1, -.35, 0], .87), hand: side(1.02, [0, -.25, .04]), globe: side(1.02, [.3, 0, -.2], .9, 1, .5), voice: side(1.12, [.5, 0, -.14], .9, 1, .5) });
   let stops = [];
   const measure = () => {
-    fx.size(); const vh = innerHeight, list = [...document.querySelectorAll('[data-k]')];
-    stops = list.flatMap(e => { if (e === plan) { const { y, step } = span(); return D.plan.map((p, i) => ({ k: p.shape, a: y + (i - (i ? .2 : 0)) * step, b: y + (i + .2) * step })); } const r = e.getBoundingClientRect(), y = r.top + scrollY; return { k: e.dataset.k, a: y, b: Math.max(y, y + r.height - vh) }; });
-    const [quiet, end] = stops.slice(-2); quiet.b = end.a - vh; end.b = 1e9;
+    fx.size(); const vh = innerHeight, list = [...document.querySelectorAll('[data-k]')].filter(e => e.offsetHeight);
+    stops = list.flatMap(e => { if (e === plan) { const { y, step } = span(); return items.map((p, i) => ({ k: p.dataset.shape, a: y + (i - (i ? .2 : 0)) * step, b: y + (i + .2) * step })); } const r = e.getBoundingClientRect(), y = r.top + scrollY; return { k: place[e.dataset.k] ? e.dataset.k : 'dust', a: y, b: Math.max(y, y + r.height - vh) }; });
+    for (const s of stops) if (!place[s.k]) s.k = 'dust';
+    stops.forEach((s, i) => { const n = stops[i + 1]; if (!n) s.b = 1e9; else if (s.k === 'dust') s.b = Math.max(s.b, n.a - vh * .8); }); // the quiet dust waits until the next shape is near
   };
   new ResizeObserver(measure).observe(document.body); addEventListener('resize', measure); measure();
   addEventListener('pointermove', e => { fx.over = 1; fx.M = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2]; });
@@ -94,15 +76,17 @@ try {
     const a = scene(A.k, t), b = scene(B.k, t); if (A.k !== 'field' && A.b > A.a) { const q = gsap.utils.clamp(0, 1, (sy - A.a) / (A.b - A.a)); a.r[1] += (q - .0) * .5; b.r[1] += 0; }
     fx.draw(a, b, m, t);
   });
-} catch (e) { console.warn(e); $('#fx').remove(); }
+} catch (e) { if (e) console.warn(e); $('#fx').remove(); }
 
 /* type */
 if (!calm) {
   const split = (el, by) => { const w = el.textContent; el.setAttribute('aria-label', w); el.innerHTML = w.split(' ').map(x => `<span class="ln" aria-hidden="true">${by === 'c' ? [...x].map(c => `<i>${esc(c)}</i>`).join('') : `<i>${esc(x)}</i>`}</span>`).join(' '); return el.querySelectorAll('i'); };
   gsap.utils.toArray('h2,.proj h3').forEach(h => { h.setAttribute('role', 'heading'); h.setAttribute('aria-level', h.tagName[1]); gsap.from(split(h, 'w'), { yPercent: 105, duration: 1.2, ease: 'expo.out', stagger: .07, scrollTrigger: { trigger: h, start: 'top 88%', toggleActions: 'play none none reverse' } }); });
-  const big = $('#big'); big.innerHTML = big.textContent.split(' ').map(w => `<span>${esc(w)}</span>`).join(' ');
-  gsap.fromTo('#big span', { opacity: .13 }, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: '.about', start: 'top 45%', end: 'bottom 130%', scrub: .4 } });
+  const big = $('#big'); if (big) { big.innerHTML = big.textContent.split(' ').map(w => `<span>${esc(w)}</span>`).join(' ');
+  gsap.fromTo('#big span', { opacity: .13 }, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: '.about', start: 'top 45%', end: 'bottom 130%', scrub: .4 } }); }
   gsap.utils.toArray('.proj').forEach(p => { const d = p.firstElementChild; gsap.from(d.querySelectorAll('.st,p,.go'), { opacity: 0, y: 26, duration: 1.4, ease: 'expo.out', stagger: .1, scrollTrigger: { trigger: p, start: 'top 40%', toggleActions: 'play none none reverse' } }); gsap.to(d, { opacity: 0, y: -60, ease: 'none', scrollTrigger: { trigger: p, start: 'bottom 105%', end: 'bottom 55%', scrub: true } }); });
-  gsap.to('.foot', { opacity: 0, y: -60, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '45% top', scrub: true } });
+  if ($('.foot')) gsap.to('.foot', { opacity: 0, y: -60, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '45% top', scrub: true } });
 }
-}
+
+/* In the admin preview, stay where you were while the page updates. */
+if (preview) { const y = +sessionStorage.previewY || 0; requestAnimationFrame(() => { lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y); }); addEventListener('scroll', () => { sessionStorage.previewY = scrollY; }, { passive: true }); addEventListener('message', e => { if (e.origin === location.origin && e.data?.show) { const t = document.getElementById(e.data.show); if (t) glide(t); } }); }

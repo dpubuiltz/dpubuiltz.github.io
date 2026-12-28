@@ -1,0 +1,333 @@
+{
+  "site": {
+    "title": "Gnanadeep Bale (dpubuiltz)",
+    "description": "Gnanadeep Bale, known online as dpubuiltz. Computer science (AI & ML) student in Visakhapatnam, India.",
+    "logo": "dpubuiltz",
+    "name": "Gnanadeep Bale",
+    "email": "dpubuilds@gmail.com",
+    "accent": "#8fb0ff",
+    "background": "#0c0d10",
+    "particles": true
+  },
+  "links": [
+    {
+      "icon": "github",
+      "label": "GitHub",
+      "url": "https://github.com/dpubuiltz"
+    },
+    {
+      "icon": "linkedin",
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/dpubuiltz"
+    },
+    {
+      "icon": "instagram",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/00_g.n.d.p_003/"
+    },
+    {
+      "icon": "file-text",
+      "label": "Résumé",
+      "url": "resume.html",
+      "menu": true
+    }
+  ],
+  "live": {
+    "github": "dpubuiltz",
+    "leetcode": "",
+    "leetcodeStart": "",
+    "formUrl": "",
+    "goatcounter": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "id": "top",
+      "title": "Portfolio",
+      "left": "Gnanadeep Bale",
+      "right": "Computer science (AI & ML) student in Visakhapatnam",
+      "shape": "field"
+    },
+    {
+      "type": "about",
+      "id": "about",
+      "text": "I learn by building. Pick an idea, break it, fix it, ship it, then find out why it worked.",
+      "fields": [
+        {
+          "label": "CGPA after first year",
+          "value": "8.42"
+        },
+        {
+          "label": "Class of",
+          "value": "2029"
+        }
+      ],
+      "shape": "net"
+    },
+    {
+      "type": "projects",
+      "id": "work",
+      "menu": "Work",
+      "items": [
+        {
+          "title": "LeetCode coach",
+          "status": "Built",
+          "shape": "dust",
+          "text": "Syncs the problems I solve, then brings each one back just before I forget it, with hints, a timer and a plan for my weak topics. Python and MySQL.",
+          "url": "https://github.com/dpubuiltz/leetcode-coach",
+          "link": "See the code",
+          "image": "coach/clip.webp",
+          "still": "coach/clip-still.webp"
+        },
+        {
+          "title": "Algorithm visualiser",
+          "status": "Live",
+          "shape": "dust",
+          "text": "Watch sorting, searching and graph algorithms run one step at a time, next to the Python behind them. Try it with your own numbers.",
+          "url": "visualiser/",
+          "link": "Open it",
+          "image": "visualiser/clip.webp",
+          "still": "visualiser/clip-still.webp"
+        },
+        {
+          "title": "365 days of LeetCode",
+          "status": "Ongoing",
+          "shape": "year",
+          "text": "One problem every day for a year. Each bead on the coil is a day, and each turn is a month."
+        },
+        {
+          "title": "This website",
+          "status": "Live",
+          "shape": "land",
+          "text": "Everything moving behind these words is drawn point by point, with my own WebGL code and no 3D library. Made with AI-assisted development.",
+          "url": "https://github.com/dpubuiltz/dpubuiltz.github.io",
+          "link": "See the code"
+        }
+      ]
+    },
+    {
+      "type": "plan",
+      "id": "plan",
+      "menu": "Plan",
+      "title": "Building next",
+      "note": "Seven projects on my list, easiest first. I'll take them one at a time.",
+      "items": [
+        {
+          "title": "Stock forecaster",
+          "shape": "chart",
+          "tools": "Python, MySQL, scikit-learn",
+          "text": "Reads a shop's past sales and predicts the day each item runs out."
+        },
+        {
+          "title": "Neural net from scratch",
+          "shape": "digit",
+          "tools": "Python, NumPy",
+          "text": "Reads handwritten digits with no AI library, so I know what every line does."
+        },
+        {
+          "title": "Ask my notes",
+          "shape": "pages",
+          "tools": "Python, Claude API",
+          "text": "Ask a question about my lecture PDFs and get the answer with its page number."
+        },
+        {
+          "title": "Code review buddy",
+          "shape": "code",
+          "tools": "Claude Code, Git, CLI",
+          "text": "Reads a change before I commit it and points out the bug I missed."
+        },
+        {
+          "title": "Voice tutor",
+          "shape": "voice",
+          "tools": "Python, Claude API",
+          "text": "Explains a topic out loud, then quizzes me until it sticks."
+        },
+        {
+          "title": "Sign language reader",
+          "shape": "hand",
+          "tools": "Python, OpenCV",
+          "text": "Follows a hand through the webcam and turns its signs into letters."
+        },
+        {
+          "title": "Tiny search engine",
+          "shape": "globe",
+          "tools": "Rust",
+          "text": "Crawls, indexes and ranks pages, built from the ground up."
+        }
+      ]
+    },
+    {
+      "type": "github",
+      "id": "github",
+      "title": "Fresh from GitHub",
+      "count": 4
+    },
+    {
+      "type": "leetcode",
+      "id": "leetcode",
+      "title": "My LeetCode year"
+    },
+    {
+      "type": "list",
+      "id": "skills",
+      "menu": "Skills",
+      "title": "What I use",
+      "items": [
+        {
+          "icon": "python",
+          "text": "Python"
+        },
+        {
+          "icon": "claude",
+          "text": "Claude Code"
+        },
+        {
+          "icon": "sparkles",
+          "text": "Prompt engineering"
+        },
+        {
+          "icon": "network",
+          "text": "Data structures"
+        },
+        {
+          "icon": "workflow",
+          "text": "Algorithms"
+        },
+        {
+          "icon": "terminal",
+          "text": "CLI"
+        },
+        {
+          "icon": "javascript",
+          "text": "JavaScript"
+        },
+        {
+          "icon": "mysql",
+          "text": "MySQL"
+        },
+        {
+          "icon": "git",
+          "text": "Git"
+        },
+        {
+          "icon": "rust",
+          "text": "Rust"
+        },
+        {
+          "icon": "puzzle",
+          "text": "Problem solving"
+        }
+      ]
+    },
+    {
+      "type": "timeline",
+      "id": "journey",
+      "menu": "Journey",
+      "title": "So far, and next",
+      "items": [
+        {
+          "when": "2025",
+          "title": "Started B.Tech in CSE (AI & ML)",
+          "text": "Gayatri Vidya Parishad College for Degree and PG Courses, Visakhapatnam."
+        },
+        {
+          "when": "2026",
+          "title": "Finished first year with an 8.42 CGPA",
+          "text": "Then started second year, opened the dpubuiltz GitHub and built the algorithm visualiser and LeetCode coach."
+        },
+        {
+          "when": "Next",
+          "title": "365 days of LeetCode",
+          "text": "And the projects on my list, one at a time.",
+          "highlight": true
+        },
+        {
+          "when": "2029",
+          "title": "Graduate",
+          "text": "With real software behind the degree."
+        }
+      ]
+    },
+    {
+      "type": "contact",
+      "id": "contact",
+      "menu": "Contact",
+      "title": "Let's build something.",
+      "form": [
+        {
+          "label": "Your name",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "label": "Your email",
+          "kind": "email",
+          "required": true
+        },
+        {
+          "label": "Message",
+          "kind": "long",
+          "required": true
+        }
+      ],
+      "button": "Send"
+    }
+  ],
+  "resume": {
+    "line": "B.Tech CSE (AI & ML) · Visakhapatnam, India",
+    "parts": [
+      {
+        "title": "Summary",
+        "text": "Second-year Computer Science (AI & ML) student with a first-year CGPA of 8.42. Comfortable in Python and Java, practising data structures and algorithms, and learning to build AI-powered software end to end. Looking for an internship where I can ship real features and learn production engineering workflows.",
+        "items": []
+      },
+      {
+        "title": "Projects",
+        "text": "",
+        "items": [
+          {
+            "title": "LeetCode coach",
+            "when": "2026",
+            "text": "github.com/dpubuiltz/leetcode-coach",
+            "points": "Syncs solved LeetCode problems and plans when to review each one, using spaced repetition\nMade with Python, Flask, MySQL and AI-assisted development\nAutomated tests run the whole app against a real MySQL server"
+          },
+          {
+            "title": "Algorithm visualiser",
+            "when": "2026",
+            "text": "dpubuiltz.github.io/visualiser",
+            "points": "Shows 12 sorting, searching and graph algorithms running one step at a time, beside the Python for each\nMade with JavaScript, WebGL2 and AI-assisted development, with no libraries\nAutomated tests compare every step on screen with a real Python run"
+          }
+        ]
+      },
+      {
+        "title": "Technical skills",
+        "text": "Languages: Python, Java, C, C++, JavaScript\nDatabases: MySQL\nFundamentals: Data structures and algorithms, problem solving\nTools: Git, GitHub, AI-assisted development",
+        "items": []
+      },
+      {
+        "title": "Education",
+        "text": "",
+        "items": [
+          {
+            "title": "Gayatri Vidya Parishad College for Degree and PG Courses (A)",
+            "when": "2025 – 2029",
+            "text": "B.Tech, Computer Science Engineering (AI & ML). CGPA 8.42/10 after first year.",
+            "points": ""
+          },
+          {
+            "title": "Visakha Valley School",
+            "when": "2023 – 2025",
+            "text": "Higher Secondary (Class 12), 77.4%",
+            "points": ""
+          },
+          {
+            "title": "Alwar Das Public School",
+            "when": "2023",
+            "text": "Secondary School (Class 10), 85.16%",
+            "points": ""
+          }
+        ]
+      }
+    ]
+  }
+}

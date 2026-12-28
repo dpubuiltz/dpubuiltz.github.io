@@ -11,12 +11,13 @@ h3{font-size:16px;margin:12px 0 0;display:flex;justify-content:space-between;fle
 @media print{@page{margin:14mm}body{background:#fff;font-size:10.5pt}nav{display:none}main{padding:0;margin:0;max-width:none}h1{font-size:38pt}h2{margin-top:14pt}}
 </style></head><body>
 <nav><a href="./">Back to site</a><button onclick="print()">Save as PDF</button></nav>
-<main><h1>Gnanadeep Bale</h1>
-<p>B.Tech CSE (AI &amp; ML) · Visakhapatnam, India</p>
-<p><a href="mailto:deepu200713@gmail.com">deepu200713@gmail.com</a> · <a href="https://github.com/dpubuiltz">github.com/dpubuiltz</a> · <a href="https://www.linkedin.com/in/dpubuiltz">linkedin.com/in/dpubuiltz</a></p>
-<h2>Summary</h2><p>Second-year Computer Science (AI &amp; ML) student with a first-year CGPA of 8.42. Comfortable in Python and Java, practising data structures and algorithms, and learning to build AI-powered software end to end. Looking for an internship where I can ship real features and learn production engineering workflows.</p>
-<h2>Projects</h2><h3>LeetCode coach <span>2026</span></h3><p><a href="https://github.com/dpubuiltz/leetcode-coach">github.com/dpubuiltz/leetcode-coach</a></p><ul><li>Syncs solved LeetCode problems and plans when to review each one, using spaced repetition</li><li>Made with Python, Flask, MySQL and AI-assisted development</li><li>Automated tests run the whole app against a real MySQL server</li></ul><h3>Algorithm visualiser <span>2026</span></h3><p><a href="https://dpubuiltz.github.io/visualiser/">dpubuiltz.github.io/visualiser</a></p><ul><li>Shows 12 sorting, searching and graph algorithms running one step at a time, beside the Python for each</li><li>Made with JavaScript, WebGL2 and AI-assisted development, with no libraries</li><li>Automated tests compare every step on screen with a real Python run</li></ul>
-<h2>Technical skills</h2><p><b>Languages:</b> Python, Java, C, C++, JavaScript</p><p><b>Databases:</b> MySQL</p><p><b>Fundamentals:</b> Data structures and algorithms, problem solving</p><p><b>Tools:</b> Git, GitHub, AI-assisted development</p>
-<h2>Education</h2><h3>Gayatri Vidya Parishad College for Degree and PG Courses (A) <span>2025 – 2029</span></h3><p>B.Tech, Computer Science Engineering (AI &amp; ML). CGPA 8.42/10 after first year.</p>
-<h3>Visakha Valley School <span>2023 – 2025</span></h3><p>Higher Secondary (Class 12), 77.4%</p><h3>Alwar Das Public School <span>2023</span></h3><p>Secondary School (Class 10), 85.16%</p>
-</main></body></html>
+<main></main>
+<script type="module">
+import { content, esc, safe } from './page.js?v=20';
+const c = await content(), r = c.resume, auto = t => esc(t).replace(/(^|\s)((?:https?:\/\/)?(?:[\w-]+\.)+(?:com|io|org|net|in|dev)\/[^\s,]*)/g, (m, a, u) => `${a}<a href="${/^http/.test(u) ? u : 'https://' + u}">${u.replace(/^https?:\/\//, '')}</a>`);
+const lines = (t, f) => String(t || '').split('\n').filter(Boolean).map(f).join(''), para = x => `<p>${auto(x).replace(/^([\w ]{3,24}:)/, '<b>$1</b>')}</p>`;
+document.querySelector('main').innerHTML = `<h1>${esc(c.site.name)}</h1><p>${esc(r.line)}</p><p><a href="mailto:${esc(c.site.email)}">${esc(c.site.email)}</a>${c.links.filter(l => /github|linkedin/.test(l.url) && !l.hidden).map(l => ` · <a href="${esc(safe(l.url))}">${esc(l.url.replace(/^https?:\/\/(www\.)?/, ''))}</a>`).join('')}</p>`
+  + r.parts.filter(p => !p.hidden).map(p => `<h2>${esc(p.title)}</h2>${lines(p.text, para)}${(p.items || []).filter(i => !i.hidden).map(i => `<h3>${esc(i.title)} <span>${esc(i.when)}</span></h3>${lines(i.text, para)}${i.points ? `<ul>${lines(i.points, x => `<li>${auto(x)}</li>`)}</ul>` : ''}`).join('')}`).join('');
+document.title = `${c.site.name} résumé`;
+</script>
+</body></html>
