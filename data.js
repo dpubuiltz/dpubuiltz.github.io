@@ -5,27 +5,24 @@ window.DATA = {
   linkedin: "https://www.linkedin.com/in/dpubuiltz",
   instagram: "https://www.instagram.com/00_g.n.d.p_003/",
 
-  // The sliding panels. art: "shelves" | "city" | "tree" | "crane"
+  // One full-screen panel each. shape: "crates" | "tree" | "land" | "door"
   projects: [
-    { title: "AI Smart Inventory", status: "In progress", art: "shelves",
-      text: "An inventory manager with AI built into the everyday workflow, not bolted on as a separate tool.", url: "" },
-    { title: "This portfolio", status: "Live", art: "city",
-      text: "Made with HTML, CSS, JavaScript and AI-assisted development. The skyline you scrolled past is drawn by code.", url: "" },
-    { title: "DSA practice", status: "Ongoing", art: "tree",
-      text: "LeetCode, one pattern at a time. Working toward 100 problems solved.", url: "" },
-    { title: "Your internship project", status: "Plot available", art: "crane",
-      text: "I'm looking for a first internship where I can ship real features and learn how production teams work.", url: "#contact" }
+    { title: "AI Smart Inventory", status: "In progress", shape: "crates",
+      text: "An inventory manager with AI inside the everyday workflow, so running low gets noticed before running out." },
+    { title: "DSA practice", status: "Ongoing", shape: "tree",
+      text: "LeetCode, one pattern at a time, on the way to 100. The lit path is a tree search: one choice per level, and half the tree gone each time." },
+    { title: "This website", status: "Live", shape: "land",
+      text: "A small neural network learned my name and placed every particle in it. This is what learning looks like: rolling downhill to the lowest point. Made with AI-assisted development." },
+    { title: "Your internship project", status: "Open", shape: "door",
+      text: "I'm looking for a first internship where I can ship real features and learn how production teams work.", url: "#contact", link: "Talk to me" }
   ],
 
-  stack: [
-    ["Python", "Java", "C", "C++", "JavaScript"],
-    ["MySQL", "Git", "GitHub", "Data structures", "Algorithms"]
-  ],
+  skills: ["Python", "Claude Code", "Prompt engineering", "Data structures", "Algorithms", "CLI", "JavaScript", "MySQL", "Git", "Rust", "Problem solving"],
 
   journey: [
-    { year: "2025", title: "Started B.Tech in CSE (AI & ML)", text: "Gayatri Vidya Parishad College for Degree and PG Courses, Visakhapatnam. Class of 2029." },
-    { year: "2026", title: "Finished first year with an 8.42 CGPA", text: "Python, Java and C++, plus the data structures that hold everything else up." },
-    { year: "2026", title: "Second year, building in public", text: "Opened the dpubuiltz GitHub and started an AI-powered inventory system." },
-    { year: "Next", title: "First internship", text: "Five projects shipped and 100 LeetCode problems solved on the way there." }
+    { year: "2025", title: "Started B.Tech in CSE (AI & ML)", text: "Gayatri Vidya Parishad College for Degree and PG Courses, Visakhapatnam." },
+    { year: "2026", title: "Finished first year with an 8.42 CGPA", text: "Then started second year, opened the dpubuiltz GitHub and began the inventory system." },
+    { year: "Next", title: "First internship", text: "With 100 LeetCode problems solved on the way there." },
+    { year: "2029", title: "Graduate", text: "With real software behind the degree." }
   ]
 };

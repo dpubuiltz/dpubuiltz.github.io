@@ -1,92 +1,123 @@
 {
-const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],D=window.DATA,root=document.documentElement;
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const D = window.DATA, $ = s => document.querySelector(s), root = document.documentElement;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-/* Skylines: seeded, so the city is the same on every visit */
-const rng=s=>()=>((s=Math.imul(s^s>>>15,2246822519)+0x9e3779b9|0)>>>0)/4294967296;
-function city(el,{seed,min,max,wide,fill,lit,chance,base=14}){
-  if(!el)return;const W=Math.max(innerWidth,360),H=el.clientHeight||200,r=rng(seed);let x=-20,b='',w='';
-  while(x<W+20){
-    const bw=wide*(.6+r()*.9),h=H*(min+r()*(max-min)),y=H-h,k=r();
-    b+=k<.2?`M${x} ${H}V${y+bw*.3}L${x+bw} ${y}V${H}Z`:k<.38?`M${x} ${H}V${y}H${x+bw*.44}V${y-H*.09}H${x+bw*.5}V${y}H${x+bw}V${H}Z`:k<.55?`M${x} ${H}V${y+16}H${x+bw*.2}V${y}H${x+bw*.8}V${y+16}H${x+bw}V${H}Z`:`M${x} ${H}V${y}H${x+bw}V${H}Z`;
-    if(lit)for(let wy=y+bw*.36+10;wy<H-base;wy+=22)for(let wx=x+10;wx<x+bw-14;wx+=17)if(r()<chance)w+=`<rect${r()<.12?` class="blink" style="animation-delay:-${(r()*5).toFixed(1)}s"`:''} x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="7" height="10"/>`;
-    x+=bw+(r()<.3?6:-1);
-  }
-  el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.setAttribute('preserveAspectRatio','none');
-  el.innerHTML=`<path fill="${fill}" d="${b}"/><g fill="${lit||'none'}">${w}</g>`;
-}
-let lastW=0;
-const draw=()=>{if(innerWidth===lastW)return;lastW=innerWidth;const u=innerWidth<760?46:84;
-  city($('#far'),{seed:11,min:.3,max:.92,wide:u*1.1,fill:'#7c2a68'});
-  city($('#near'),{seed:29,min:.22,max:.6,wide:u,fill:'#1a0d38',lit:'#ffb35c',chance:.26});
-  city($('#dawn'),{seed:47,min:.3,max:.8,wide:u,fill:'#1a0d38',lit:'#ffb35c',chance:.12,base:80});};
-draw();addEventListener('resize',draw);
-
-/* Project panels */
-const box=(x,y,w,h,c)=>`<path fill="${c}" d="M${x} ${y}h${w}v${h}h-${w}z"/><path fill="#1a0d3826" d="M${x+w*.72} ${y}h${w*.28}v${h}h-${w*.28}z"/><path fill="#fff3e4b0" d="M${x+w*.4} ${y}h${w*.14}v${h*.34}h-${w*.14}z"/>`;
-const ART={
- shelves(){const r=rng(5),c=['#ffb35c','#f58a4b','#fff3e4','#7c2a68'];let s='';
-  for(const y of [150,320,490]){let x=70;while(x<1080){const w=56+r()*62,h=52+r()*70;if(r()>.14&&x+w<1130)s+=box(x,y-h,w,h,c[r()*4|0]);x+=w+8}s+=`<path fill="#1a0d38" d="M40 ${y}h1120v14H40z"/>`}
-  return `<path fill="#1a0d38" d="M40 20h16v480H40zM592 20h16v480h-16zM1144 20h16v480h-16z"/>${s}<g class="scan"><path fill="#ffd9a055" d="M90 30h170v460H90z"/><path fill="none" stroke="#fff3e4" stroke-width="7" d="M90 74V30h44M216 30h44v44M260 446v44h-44M134 490H90v-44"/></g>`},
- city(){const r=rng(8);let s='',x=250;while(x<940){const w=44+r()*56,h=60+r()*190;s+=`<path fill="#1a0d38" d="M${x} 500v-${h}h${w}v${h}z"/>`;for(let y=500-h+16;y<480;y+=26)for(let q=x+10;q<x+w-14;q+=18)if(r()<.4)s+=`<path fill="#ffb35c" d="M${q} ${y}h8v11h-8z"/>`;x+=w}
-  return `<rect x="190" y="30" width="820" height="520" rx="22" fill="#1a0d38"/><path fill="#c93a63" d="M206 92h788v408H206z"/><path fill="#f58a4b" d="M206 300h788v200H206z"/><circle cx="700" cy="270" r="118" fill="#ffd28a"/>${s}<path fill="#1a0d38" d="M190 498h820v30H190zM940 90h70v410h-70z"/><circle cx="228" cy="61" r="9" fill="#c93a63"/><circle cx="256" cy="61" r="9" fill="#ffb35c"/><circle cx="284" cy="61" r="9" fill="#fff3e4"/><rect x="330" y="46" width="430" height="30" rx="15" fill="#4a1a5e"/>`},
- tree(){const n=[[600,60],[330,200],[870,200],[190,350],[470,350],[730,350],[1010,350]],v=[8,3,10,1,6,9,14],e=[[0,1],[0,2],[1,3],[1,4],[2,5],[2,6]],path=[0,1,4];
-  return e.map(([a,b])=>`<path stroke="${path.includes(a)&&path.includes(b)?'#ffb35c':'#a45ab8'}" stroke-width="9" d="M${n[a]}L${n[b]}"/>`).join('')+n.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="50" fill="${path.includes(i)?'#ffb35c':'#fff3e4'}"/><text x="${p[0]}" y="${p[1]+18}" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="900" font-size="52" fill="#1a0d38">${v[i]}</text>`).join('')},
- crane(){let s='';for(let i=0;i<13;i++)s+=`M790 ${120+i*32}l40 32M830 ${120+i*32}l-40 32`;let j='';for(let x=250;x<790;x+=36)j+=`M${x} 110l18-32l18 32`;
-  let f='';for(let y=330;y<540;y+=70)f+=`<path fill="#1a0d38" d="M250 ${y}h330v12H250z"/>`;for(let x=250;x<=580;x+=82)f+=`<path fill="#1a0d38" d="M${x} ${x>420?330:260}h12v280h-12z"/>`;
-  return `<path stroke="#c93a63" stroke-width="7" fill="none" d="M790 60V540M830 60V540M250 110H960M250 78H790${s}${j}M810 14L250 78M810 14L960 110M790 60L810 14L830 60"/><path fill="#1a0d38" d="M900 100h70v74h-70zM772 112h50v50h-50z"/><g class="hook"><path stroke="#1a0d38" stroke-width="5" d="M560 110V226"/><path fill="#f58a4b" d="M490 226h140v26H490z"/></g>${f}<path fill="#1a0d38" d="M0 528h1200v40H0z"/>`}
+/* content */
+$('#work').innerHTML = D.projects.map(p => `<section class="proj" data-k="${esc(p.shape)}"><div><span class="st">${esc(p.status)}</span><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>${p.url ? `<a class="go" href="${esc(p.url)}">${esc(p.link || 'Open it')}</a>` : ''}</div></section>`).join('');
+$('#pit').innerHTML = D.skills.map(s => `<li>${esc(s)}</li>`).join('');
+$('#years').innerHTML = D.journey.map(j => `<li class="${j.year === 'Next' ? 'next' : ''}"><b>${esc(j.year)}</b><div><h3>${esc(j.title)}</h3><p>${esc(j.text)}</p></div></li>`).join('');
+$('#yr').textContent = new Date().getFullYear(); $('#mail').textContent = D.email;
+document.querySelectorAll('[data-link]').forEach(a => a.href = a.dataset.link === 'github' ? `https://github.com/${D.github}` : D[a.dataset.link]);
+$('#copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(D.email); $('#copied').textContent = 'Copied'; setTimeout(() => $('#copied').textContent = 'Copy', 2000); }
+  catch { location.href = `mailto:${D.email}`; }
 };
-$('#slide').innerHTML=D.projects.map(p=>{const ext=/^https?:/.test(p.url);return `<article class="panel p-${esc(p.art)}"><p class="st">${esc(p.status)}</p><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>${p.url?`<a class="btn" href="${esc(p.url)}"${ext?' target="_blank" rel="noopener"':''}>${ext?'Open project':'Get in touch'}</a>`:''}<svg class="art" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax meet" fill="none" aria-hidden="true">${(ART[p.art]||ART.city)()}</svg></article>`}).join('');
+fetch(`https://api.github.com/users/${D.github}/repos?sort=pushed&per_page=20`).then(r => r.ok ? r.json() : []).then(l => {
+  l = l.filter(r => !r.fork && r.name !== D.github && r.name !== `${D.github}.github.io`).slice(0, 5);
+  if (!l.length) return;
+  $('#repoList').innerHTML = l.map(r => `<a href="${esc(r.html_url)}"><b>${esc(r.name)}</b><span>${esc(r.description || r.language)}</span></a>`).join('');
+  $('#repos').hidden = false; ScrollTrigger.refresh();
+}).catch(() => {});
 
-/* Stack, journey, contact */
-$('#rows').innerHTML=D.stack.map(r=>{const one=r.map(s=>`<span>${esc(s)}</span>`).join('');return `<div class="row">${one}${one.replace(/<span/g,'<span aria-hidden="true"').repeat(2)}</div>`}).join('');
-$('#floors').innerHTML=D.journey.map(j=>`<li><b>${esc(j.year)}</b><div><h3>${esc(j.title)}</h3><p>${esc(j.text)}</p></div></li>`).join('');
-const LINK={github:`https://github.com/${D.github}`,linkedin:D.linkedin,instagram:D.instagram};
-$$('[data-link]').forEach(a=>{a.href=LINK[a.dataset.link];a.target='_blank';a.rel='noopener me'});
-$('#mail').textContent=D.email;$('#yr').textContent=new Date().getFullYear();
-$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(D.email);$('#copied').textContent='Copied'}catch{location.href='mailto:'+D.email}setTimeout(()=>$('#copied').textContent='Tap to copy',2200)};
+/* menu */
+const mb = $('#menuBtn'), menu = $('#menu');
+const setMenu = on => { menu.classList.toggle('on', on); mb.setAttribute('aria-expanded', on); mb.textContent = on ? 'Close' : 'Menu'; };
+mb.onclick = () => setMenu(!menu.classList.contains('on'));
+addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 
-/* Live GitHub repos: this section appears by itself once there is something public to show */
-fetch(`https://api.github.com/users/${encodeURIComponent(D.github)}/repos?sort=pushed&per_page=20`).then(r=>r.ok?r.json():[]).then(l=>{
-  l=l.filter(r=>!r.fork&&![D.github,D.github+'.github.io'].includes(r.name.toLowerCase())).slice(0,5);if(!l.length)return;
-  $('#repoList').innerHTML=l.map(r=>`<a href="${esc(r.html_url)}" target="_blank" rel="noopener"><b>${esc(r.name)}</b><span>${esc(r.description||'No description yet')}</span><span>${esc(r.language||'')}</span></a>`).join('');
-  $('#repos').hidden=false;window.ScrollTrigger?.refresh();
-}).catch(()=>{});
+/* scroll */
+gsap.registerPlugin(ScrollTrigger);
+let lenis = null;
+if (!calm) { lenis = new Lenis({ lerp: .1 }); lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
+document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+  const t = $(a.getAttribute('href')); if (!t) return;
+  setMenu(false); if (lenis) { e.preventDefault(); lenis.scrollTo(t, { duration: 1.5 }); history.replaceState(null, '', a.getAttribute('href')); }
+}));
+let last = 0; addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - last) > 6) { $('#bar').classList.toggle('up', y > last && y > 200 && !menu.classList.contains('on')); last = y; } }, { passive: true });
 
-/* Smooth scroll and menu */
-let lenis=null;const motion=!calm&&window.gsap&&window.ScrollTrigger;
-if(motion&&window.Lenis){lenis=new Lenis({lerp:.095});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
-const btn=$('#menuBtn'),menu=$('#menu');
-const setMenu=o=>{root.classList.toggle('open',o);btn.setAttribute('aria-expanded',o);$('span',btn).textContent=o?'Close':'Menu';menu.inert=!o;o?lenis?.stop():lenis?.start()};
-btn.onclick=()=>setMenu(!root.classList.contains('open'));
-addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('open')){setMenu(false);btn.focus()}});
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();setMenu(false);
-  history.replaceState(null,'',a.getAttribute('href'));lenis?lenis.scrollTo(t,{duration:1.5,force:true}):t.scrollIntoView();t.tabIndex=-1;t.focus({preventScroll:true})});
-const onS=()=>{root.classList.toggle('scrolled',scrollY>innerHeight*.7);const c=$('#contact').getBoundingClientRect().top;
-  const under=x=>c<45||$$('.p-city,.p-crane').some(p=>{const b=p.getBoundingClientRect();return b.top<45&&b.bottom>45&&b.left<x&&b.right>x});
-  root.classList.toggle('light',under(90));root.classList.toggle('lightR',under(innerWidth-90));root.classList.toggle('end',c<innerHeight*.12)};
-addEventListener('scroll',onS,{passive:true});$('#work').addEventListener('scroll',onS,{passive:true});onS();
+/* one loop: anything on screen gets a frame */
+const live = [];
+const run = (el, fn) => { const o = { fn, on: false }; new IntersectionObserver(e => o.on = e.at(-1).isIntersecting).observe(el); live.push(o); };
+gsap.ticker.add(t => { for (const o of live) if (o.on) o.fn(t); });
 
-/* Scroll choreography */
-if(motion){
-  gsap.registerPlugin(ScrollTrigger);const mm=gsap.matchMedia();
-  gsap.from('.hero .ch',{yPercent:115,duration:1.25,stagger:.07,ease:'expo.out',delay:.1});
-  gsap.from('.sun',{y:'38vh',duration:1.9,ease:'expo.out'});
-  const st={trigger:'.hero',start:'top top',end:'bottom top',scrub:true};
-  gsap.to('.hero h1',{y:()=>innerHeight*.2,ease:'none',scrollTrigger:st});
-  gsap.to('#far',{y:()=>innerHeight*.3,ease:'none',scrollTrigger:{...st}});
-  gsap.to('.intro',{y:()=>innerHeight*.34,ease:'none',scrollTrigger:{...st}});
+/* the particle world */
+const phone = matchMedia('(max-width:820px)').matches;
+try {
+  const N = phone ? 42000 : 90000, fx = new FX($('#fx'), N, { dpr: phone ? 1.6 : 1.5 }); window.fx = fx;
+  $('#count').textContent = N.toLocaleString('en-IN'); if (calm) fx.trail = 0;
+  const place = {
+    name: (w, a) => ({ o: [0, 0, 0], r: [0, 0, 0], sc: a * 1.6, d: .95 }),
+    net: (w, a) => ({ o: w ? [a * .7, .05, -.3] : [0, .1, -.9], r: [.15, -.5, 0], sc: w ? 1.15 : .9, d: w ? .6 : .5, y: .16 }),
+    crates: (w, a) => ({ o: w ? [a * .78, -.05, 0] : [0, .62, -.3], r: [.42, .62, 0], sc: w ? 1.02 : Math.min(.72, a * 1.25), d: 1, y: .12 }),
+    tree: (w, a) => ({ o: w ? [a * .92, .06, -.1] : [0, .62, -.3], r: [.16, .3, 0], sc: w ? 1.08 : Math.min(.8, a * 1.35), d: 1, y: .2 }),
+    land: (w, a) => ({ o: w ? [a * .98, -.1, 0] : [0, .62, -.2], r: [.55, .55, 0], sc: w ? .84 : Math.min(.68, a * 1.1), d: 1, y: .08 }),
+    door: (w, a) => ({ o: w ? [a * .74, 0, .1] : [0, .78, -.4], r: [.1, -.42, 0], sc: w ? 1.12 : .6, d: 1.05, y: .05 }),
+    dust: (w, a) => ({ o: [0, 0, 0], r: [.1, .4, 0], sc: Math.max(1, a * .75), d: .42, y: .03 }),
+    hole: (w, a) => ({ o: [0, w ? .1 : .16, 0], r: [.085, 0, w ? -.1 : -.16], sc: w ? 1.3 : Math.min(1, a * 1.8), d: 1, sp: .34 })
+  };
+  let stops = [];
+  const measure = () => {
+    fx.size(); const vh = innerHeight, list = [...document.querySelectorAll('[data-k]')];
+    stops = list.map(e => { const r = e.getBoundingClientRect(), y = r.top + scrollY; return { k: e.dataset.k, a: y, b: Math.max(y, y + r.height - vh) }; });
+    stops.forEach((s, i) => { if (s.k === 'dust') s.b = list[i + 1].getBoundingClientRect().top + scrollY - vh * .4; if (s.k === 'hole') s.a += vh * .75; });
+  };
+  new ResizeObserver(measure).observe(document.body); addEventListener('resize', measure); measure();
+  addEventListener('pointermove', e => { fx.over = 1; fx.M = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2]; });
+  addEventListener('pointerdown', e => { fx.over = 1; fx.M = fx.m = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2]; });
+  for (const n of ['pointercancel', 'blur']) addEventListener(n, () => fx.over = 0); addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') fx.over = 0; }); root.addEventListener('pointerleave', () => fx.over = 0);
 
-  const big=$('#big');const wrap=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(t=>{if(!t.trim()){f.append(t);return}const s=document.createElement('span');s.className='w';s.textContent=t;f.append(s)});c.replaceWith(f)}else wrap(c)})};wrap(big);
-  gsap.fromTo('.w',{opacity:.2},{opacity:1,stagger:.1,ease:'none',scrollTrigger:{trigger:big,start:'top 78%',end:'bottom 52%',scrub:true}});
+  const intro = { v: calm ? 3 : 0 }; let began = calm, sy = scrollY, px = 0, py = 0, slow = 0, tp = 0;
+  const scene = (k, t) => { const w = fx.asp > .95, s = place[k](w, fx.asp); s.k = k; s.r = [s.r[0] - py * .1, s.r[1] + Math.sin(t * .22) * (s.y || 0) + px * .16, s.r[2]]; return s; };
+  gsap.ticker.add(time => {
+    if (document.hidden || !fx.T) return; root.classList.add('gl'); const t = calm ? 4 : time;
+    if (fx.ready && !began) { began = true; gsap.to(intro, { v: 3, duration: 4.6, ease: 'power1.inOut', delay: .1 }); }
+    if (!calm) { const dt = time - tp; tp = time; slow = dt > .026 && dt < .3 ? slow + 1 : Math.max(0, slow - .5); if (slow > 45 && fx.n > 26000) { fx.n = fx.n * .7 | 0; slow = 0; } }
+    sy = scrollY; const [mx, my] = fx.M[0] > 8 || phone ? [0, 0] : fx.M; px += (mx - px) * .04; py += (my - py) * .04;
+    if (intro.v < 3 && sy < innerHeight * .5) { const L = ['dust', 'n0', 'n1', 'name'], i = Math.min(2, intro.v | 0), at = k => { const s = scene(k === 'dust' ? 'dust' : 'name', t); s.k = k; if (k === 'n0') s.d = .6; return s; }; return fx.draw(at(L[i]), at(L[i + 1]), intro.v - i, t); }
+    if (!fx.ready) return fx.draw(scene('dust', t), scene('dust', t), 0, t);
+    let i = 0; while (i < stops.length - 1 && sy >= stops[i + 1].a) i++;
+    const A = stops[i], B = stops[Math.min(i + 1, stops.length - 1)], m = B === A ? 0 : gsap.utils.clamp(0, 1, (sy - A.b) / Math.max(1, B.a - A.b));
+    const a = scene(A.k, t), b = scene(B.k, t); if (A.k !== 'name' && A.b > A.a) { const q = gsap.utils.clamp(0, 1, (sy - A.a) / (A.b - A.a)); a.r[1] += (q - .0) * .5; b.r[1] += 0; }
+    fx.draw(a, b, m, t, A.k === 'name' ? Math.sin(m * Math.PI) * .75 : 0);
+  });
+} catch (e) { console.warn(e); $('#fx').remove(); }
 
-  mm.add('(min-width:761px)',()=>{const s=$('#slide'),dist=()=>s.scrollWidth-innerWidth;
-    const tw=gsap.to(s,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'#work',start:'top top',end:()=>'+='+dist(),pin:true,scrub:.6,invalidateOnRefresh:true},onUpdate:onS});
-    $$('.art').forEach(a=>gsap.fromTo(a,{x:110},{x:-110,ease:'none',scrollTrigger:{trigger:a.parentNode,containerAnimation:tw,start:'left right',end:'right left',scrub:true}}));});
-  $$('.row').forEach((r,i)=>gsap.fromTo(r,{xPercent:i?-34:0},{xPercent:i?-4:-30,ease:'none',scrollTrigger:{trigger:'#stack',start:'top bottom',end:'bottom top',scrub:.5}}));
-  $$('.journey li').forEach(l=>gsap.from(l.children,{y:70,duration:1,stagger:.08,ease:'expo.out',scrollTrigger:{trigger:l,start:'top 92%'}}));
-  gsap.from('#dawn',{yPercent:60,ease:'none',scrollTrigger:{trigger:'#contact',start:'top 60%',end:'bottom bottom',scrub:true}});
-  document.fonts?.ready.then(()=>ScrollTrigger.refresh());
+/* skills you can throw */
+if (!calm && window.Matter) {
+  const { Engine, Bodies, Body, Composite, Constraint } = Matter, pit = $('#pit'), els = [...pit.children];
+  let eng, bs = [], w = 0, drag = null, dropped = false;
+  const build = () => {
+    root.classList.add('phys'); w = pit.clientWidth; const h = pit.clientHeight;
+    eng = Engine.create({ gravity: { y: 1.1 } }); const o = { isStatic: true, friction: .6 };
+    Composite.add(eng.world, [Bodies.rectangle(w / 2, h + 50, w * 3, 100, o), Bodies.rectangle(-50, 0, 100, h * 8, o), Bodies.rectangle(w + 50, 0, 100, h * 8, o)]);
+    bs = els.map((el, i) => { const a = el.offsetWidth, b = el.offsetHeight, X = a / 2 + 10 + ((i * .618) % 1) * Math.max(0, w - a - 20); const y = Bodies.rectangle(X, -80 - i * b * 1.25, a, b, { chamfer: { radius: b / 2 - 1 }, restitution: .28, friction: .35, density: .0012, angle: Math.sin(i * 9) * .35 }); Object.assign(y, { a, b }); return y; });
+    Composite.add(eng.world, bs); place(); 
+  };
+  const place = () => bs.forEach((b, i) => els[i].style.transform = `translate(${b.position.x - b.a / 2}px,${b.position.y - b.b / 2}px) rotate(${b.angle}rad)`);
+  document.fonts.ready.then(() => {
+    build(); ScrollTrigger.refresh();
+    new IntersectionObserver(e => { if (e.at(-1).isIntersecting) dropped = true; }, { threshold: .3 }).observe(pit);
+    new ResizeObserver(() => { if (Math.abs(pit.clientWidth - w) > 2) build(); }).observe(pit);
+    run(pit, () => { if (!dropped) return; Engine.update(eng, 1000 / 60); for (const b of bs) if (b.position.y > pit.clientHeight + 200) Body.setPosition(b, { x: w / 2, y: -100 }); place(); });
+  });
+  const pt = e => { const r = pit.getBoundingClientRect(); return { x: clamp(e.clientX - r.left, 0, r.width), y: clamp(e.clientY - r.top, 0, r.height) }; };
+  els.forEach((el, i) => {
+    el.addEventListener('pointerdown', e => { const b = bs[i], p = pt(e); el.setPointerCapture(e.pointerId); const dx = p.x - b.position.x, dy = p.y - b.position.y, c = Math.cos(-b.angle), s = Math.sin(-b.angle); drag = Constraint.create({ pointA: p, bodyB: b, pointB: { x: dx, y: dy }, stiffness: .12, damping: .1, length: 0 }); Composite.add(eng.world, drag); });
+    el.addEventListener('pointermove', e => { if (drag) drag.pointA = pt(e); });
+    for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { if (drag) Composite.remove(eng.world, drag); drag = null; });
+  });
+}
+
+/* type */
+if (!calm) {
+  const split = (el, by) => { const w = el.textContent; el.setAttribute('aria-label', w); el.innerHTML = w.split(' ').map(x => `<span class="ln" aria-hidden="true">${by === 'c' ? [...x].map(c => `<i>${esc(c)}</i>`).join('') : `<i>${esc(x)}</i>`}</span>`).join(' '); return el.querySelectorAll('i'); };
+  gsap.utils.toArray('h2,.proj h3').forEach(h => { h.setAttribute('role', 'heading'); h.setAttribute('aria-level', h.tagName[1]); gsap.from(split(h, 'c'), { yPercent: 118, rotate: 9, duration: 1.1, ease: 'expo.out', stagger: .022, scrollTrigger: { trigger: h, start: 'top 88%', toggleActions: 'play none none reverse' } }); });
+  const big = $('#big'); big.innerHTML = big.textContent.split(' ').map(w => `<span>${esc(w)}</span>`).join(' ');
+  gsap.fromTo('#big span', { opacity: .13 }, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: '.about', start: 'top 45%', end: 'bottom 130%', scrub: .4 } });
+  gsap.utils.toArray('.proj').forEach(p => { const d = p.firstElementChild; gsap.from(d.querySelectorAll('.st,p,.go'), { opacity: 0, y: 40, duration: .9, ease: 'power3.out', stagger: .09, scrollTrigger: { trigger: p, start: 'top 40%', toggleActions: 'play none none reverse' } }); gsap.to(d, { opacity: 0, y: -120, ease: 'none', scrollTrigger: { trigger: p, start: 'bottom 105%', end: 'bottom 55%', scrub: true } }); });
+  gsap.to('.foot', { opacity: 0, y: -60, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '45% top', scrub: true } });
+  gsap.utils.toArray('.journey li').forEach(l => gsap.from(l.querySelector('b'), { xPercent: 30, ease: 'none', scrollTrigger: { trigger: l, start: 'top bottom', end: 'top 45%', scrub: .5 } }));
 }
 }
