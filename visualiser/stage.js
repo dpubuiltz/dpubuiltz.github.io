@@ -37,11 +37,11 @@ void main(){
   float up=-p.y,kind=clamp(c.w,0.,1.),r=min(min(g.z,g.w),up>0.?m.x:mix(1.5,m.x,kind));
   float d=box(p,g.zw,r),inside=clamp(.5-d/px,0.,1.),v=clamp(.5+.5*up/max(g.w,.01),0.,1.);
   float rim=smoothstep(1.8,.3,abs(d+1.)),side=p.x/max(g.z,.01)*.5+.5;
-  vec3 bar=c.rgb*((.07+.72*v*v)*mix(1.16,.8,side)*e.x+rim*mix(.16,.95,v));    // a column of light, dark at the floor
-  vec3 node=vec3(.012,.018,.06)+c.rgb*(e.x*(.5+.38*v)+rim);
+  vec3 bar=c.rgb*((.42+.2*v)*e.x+rim*mix(.3,.62,v));    // a column of light, dark at the floor
+  vec3 node=vec3(.03,.033,.042)+c.rgb*(e.x*.78+rim*.7);
   vec3 col=c.w>1.5?c.rgb*(.85+m.w):mix(bar,node,kind);
-  float wave=(at.x-sweep)/80.;col*=1.+1.5*exp(-wave*wave);
-  vec3 halo=c.rgb*m.w*exp(-max(d,0.)*.08)*.3*(1.-inside);
+  float wave=(at.x-sweep)/80.;col*=1.+.35*exp(-wave*wave);
+  vec3 halo=c.rgb*m.w*exp(-max(d,0.)*.14)*.07*(1.-inside);
   o=vec4((col*inside+halo)*m.z,inside*m.z*(c.w>1.5?1.:.93));
 }`;
 const DUST_VS = HEAD + `
@@ -52,7 +52,7 @@ const int R=${PAST};
 vec4 past(int i,float d){float q=part-d,f=floor(q);int k=now+int(f);return mix(texelFetch(D,ivec2(i,((k%R)+R)%R),0),texelFetch(D,ivec2(i,(((k+1)%R)+R)%R),0),q-f);}
 void find(uint slot,out vec2 p,out vec4 look){
   if(slot>=${SLOTS}u){                                             // free dust, drifting in the dark
-    p=vec2(fract(s.x+t*(s.z-.5)*.006),fract(s.y-t*(.001+.004*s.w)))*size;look=vec4(vec3(.16,.27,.8)*(.2+.8*s.z*s.z),.5);return;
+    p=vec2(fract(s.x+t*(s.z-.5)*.006),fract(s.y-t*(.001+.004*s.w)))*size;look=vec4(vec3(.5,.53,.6)*(.1+.4*s.z*s.z),.35);return;
   }
   int i=int(slot)*4;float d=1.+s.w*s.w*22.;
   vec4 g=past(i,d),m=past(i+1,d),c=past(i+2,d);vec2 v=g.xy-past(i,d+1.).xy;float speed=length(v);
@@ -63,8 +63,8 @@ void find(uint slot,out vec2 p,out vec4 look){
   else{float k=clamp(c.w,0.,1.);q=mix(bar,orb,k);fade=mix(sin(h*3.1416)*.55,.3+.9*m.w,k);}
   float si=sin(m.y),co=cos(m.y);p=g.xy+vec2(q.x*co-q.y*si,q.x*si+q.y*co);
   p+=(s.zx-.5)*min(speed,14.)*2.6;
-  float wave=(p.x-sweep)/90.,lift=exp(-wave*wave);p.y-=lift*s.z*s.z*70.;
-  look=vec4(c.rgb,m.z*(fade*(.42+mix(.25,.95,clamp(c.w,0.,1.))*m.w)+min(speed,12.)*.075+lift*.9));
+  float wave=(p.x-sweep)/90.,lift=exp(-wave*wave);p.y-=lift*s.z*s.z*18.;
+  look=vec4(c.rgb,m.z*(fade*.45*(.42+mix(.25,.95,clamp(c.w,0.,1.))*m.w)+min(speed,12.)*.03+lift*.15));
 }
 void main(){
   vec2 a,b;vec4 x,y;float k=clamp(mixv*1.6-s.w*.6,0.,1.);k=k*k*k*(k*(k*6.-15.)+10.);
@@ -78,21 +78,21 @@ const QUAD_VS = HEAD + `out vec2 u;void main(){u=vec2(gl_VertexID<<1&2,gl_Vertex
 const BLUR_FS = HEAD + `in vec2 u;uniform sampler2D A;uniform vec2 d;out vec4 o;void main(){vec3 c=texture(A,u).rgb*.227;
 c+=(texture(A,u+d*1.385).rgb+texture(A,u-d*1.385).rgb)*.316;c+=(texture(A,u+d*3.231).rgb+texture(A,u-d*3.231).rgb)*.0703;o=vec4(min(c,vec3(8.)),1.);}`;
 const LAST_FS = HEAD + `
-in vec2 u;uniform sampler2D A,B,C;uniform vec2 size,mid;uniform vec4 floorAt;uniform float t;out vec4 o;
+in vec2 u;uniform sampler2D A,B,C;uniform vec2 size;uniform vec4 floorAt;uniform float t;out vec4 o;
 float grain(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){
   vec2 p=vec2(u.x,1.-u.y)*size;
-  vec3 c=texture(A,u).rgb+texture(B,u).rgb*.34+texture(C,u).rgb*.5;
+  vec3 c=texture(A,u).rgb+texture(B,u).rgb*.05;
   float deep=p.y-floorAt.x,wide=exp(-pow((p.x-floorAt.z)/floorAt.w,4.));
   if(floorAt.y>.01&&deep>0.){                                     // a wet floor: the scene again, upside down and rippling
     float w=(sin(deep*.42+t*1.5)+sin(deep*.19-t*1.1+p.x*.018))*(.5+deep*.045);
     vec2 q=vec2(p.x+w,floorAt.x-deep*1.25)/size;q.y=1.-q.y;
-    c+=(texture(A,q).rgb*.55*exp(-deep*.02)+texture(B,q).rgb*.75+texture(C,q).rgb*.3)*exp(-deep*.026)*.62*floorAt.y;
+    c+=(texture(A,q).rgb*.55*exp(-deep*.02)+texture(B,q).rgb*.75+texture(C,q).rgb*.3)*exp(-deep*.05)*.2*floorAt.y;
   }
-  c+=vec3(.10,.19,.62)*exp(-abs(deep)*.55)*wide*.42*floorAt.y;
-  vec2 g=(p-mid)/size.y;c+=vec3(.007,.014,.055)*exp(-dot(g,g)*3.);
-  c=1.-exp(-c*1.55);c+=(grain(u*917.+fract(t))-.5)*.012;
-  o=vec4(vec3(.012,.016,.043)+c*(1.-vec3(.012,.016,.043)),1.);
+  c+=vec3(.42,.44,.5)*exp(-abs(deep)*1.4)*wide*.45*floorAt.y;
+  
+  c=1.-exp(-c*1.55);c+=(grain(u*917.+fract(t))-.5)*.005;
+  o=vec4(vec3(.047,.051,.063)+c*(1.-vec3(.047,.051,.063)),1.);
 }`;
 
 /* Moves a value to its goal the way a well damped spring would, however long the frame took. */
@@ -103,7 +103,7 @@ function spring(now, speed, i, j, goal, stiff, dt) {
 }
 
 export class Stage {
-  constructor(canvas, words, { dust = 34000, dpr = 2 } = {}) {
+  constructor(canvas, words, { dust = 14000, dpr = 2 } = {}) {
     this.canvas = canvas; this.words = words; this.pen = words.getContext('2d'); this.maxDpr = dpr; this.dust = dust;
     this.now = new Float32Array(SLOTS * FLOATS); this.old = new Float32Array(SLOTS * FLOATS); this.goal = new Float32Array(SLOTS * FLOATS);
     this.speed = new Float32Array(SLOTS * 4); this.item = new Array(SLOTS).fill(null); this.tags = new Map();
@@ -274,7 +274,7 @@ export class Stage {
     const soften = (a, b, x, y) => pass(this.blur, [a], b, u => g.uniform2f(u('d'), x / b.w, y / b.h));
     soften(scene, b1, 1, 0); soften(b1, b2, 0, 1); soften(b2, c1, 1.3, 0); soften(c1, c2, 0, 1.3);
     const f = this.floor;
-    pass(this.last, [scene, b2, c2], null, u => { g.uniform2f(u('size'), w, h); g.uniform2f(u('mid'), f.x || w / 2, h * .45); g.uniform4f(u('floorAt'), f.y, f.on, f.x, Math.max(1, f.w)); g.uniform1f(u('t'), this.time); });
+    pass(this.last, [scene, b2, c2], null, u => { g.uniform2f(u('size'), w, h); g.uniform4f(u('floorAt'), f.y, f.on, f.x, Math.max(1, f.w)); g.uniform1f(u('t'), this.time); });
   }
 
   /* No WebGL: the same items as flat shapes. */
@@ -296,7 +296,7 @@ export class Stage {
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     const text = (s, x, y, size, color, alpha, weight = 600, halo = 0) => {
       c.globalAlpha = alpha; c.font = `${weight} ${size}px Gabarito, system-ui, sans-serif`;
-      if (halo) { c.strokeStyle = '#03040b'; c.lineWidth = halo; c.strokeText(s, x, y); }
+      if (halo) { c.strokeStyle = '#0c0d10'; c.lineWidth = halo; c.strokeText(s, x, y); }
       c.fillStyle = color; c.fillText(s, x, y);
     };
     this.item.forEach((it, i) => {
@@ -311,7 +311,7 @@ export class Stage {
       x.alpha += ((to ? to.alpha ?? 1 : 0) - x.alpha) * k;
       if (!to) { if (x.alpha < .01) { this.tags.delete(key); continue; } } else { const at = [x.x, x.y]; spring(at, x.vx, 0, 0, to.x, calm || to.quick ? 400 : this.stiff, dt); spring(at, x.vy, 1, 0, to.y, calm || to.quick ? 400 : this.stiff, dt); [x.x, x.y] = at; x.last = to; }
       const l = x.last;
-      if (l) { c.textAlign = l.align || 'center'; text(l.text, x.x, x.y, l.size || 15, l.color || '#a9b4dc', x.alpha, l.weight || 600, l.halo || 0); c.textAlign = 'center'; }
+      if (l) { c.textAlign = l.align || 'center'; text(l.text, x.x, x.y, l.size || 15, l.color || '#a0a3ad', x.alpha, l.weight || 600, l.halo || 0); c.textAlign = 'center'; }
     }
     c.globalAlpha = 1;
   }

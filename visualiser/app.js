@@ -1,8 +1,8 @@
 /* The page around the stage: picking an algorithm, playing its steps, and changing its input. */
-import { ALGORITHMS } from './algorithms.js';
-import { Graph, randomFrom } from './graph.js';
-import { Stage } from './stage.js';
-import { listScene, raceScene, graphScene, graphRoom } from './scenes.js';
+import { ALGORITHMS } from './algorithms.js?v=2';
+import { Graph, randomFrom } from './graph.js?v=2';
+import { Stage } from './stage.js?v=2';
+import { listScene, raceScene, graphScene, graphRoom } from './scenes.js?v=2';
 
 const $ = s => document.querySelector(s), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, narrow = matchMedia('(max-width: 900px)').matches;
@@ -220,7 +220,7 @@ function strip() {
   for (const [k, c] of [...document.querySelectorAll('#strip canvas')].entries()) {
     c.width = wide * dpr; c.height = tall * dpr;
     const p = c.getContext('2d'); p.scale(dpr, dpr);
-    marks.forEach(([a, b], i) => { const h = Math.max(2, Math.max(a, b) * (tall - 6)), w = Math.max(1, Math.min(13, pitch * .6)); p.fillStyle = b ? (k ? '#ff6d50' : '#7d3c3b') : k ? '#6d8cff' : '#26346f'; p.beginPath(); p.roundRect(i * pitch + (pitch - w) / 2, (tall - h) / 2, w, h, w / 2); p.fill(); });
+    marks.forEach(([a, b], i) => { const h = Math.max(2, Math.max(a, b) * (tall - 6)), w = Math.max(1, Math.min(13, pitch * .6)); p.fillStyle = b ? (k ? '#8fb0ff' : '#3b4a6e') : k ? '#a0a3ad' : '#33363f'; p.beginPath(); p.roundRect(i * pitch + (pitch - w) / 2, (tall - h) / 2, w, h, w / 2); p.fill(); });
   }
 }
 
@@ -241,7 +241,7 @@ function sing(step, list) {
 
 /* ---------- the loop ---------- */
 
-const stage = new Stage($('#light'), $('#words'), { dust: narrow ? 12000 : 34000, dpr: 2 });
+const stage = new Stage($('#light'), $('#words'), { dust: narrow ? 6000 : 14000, dpr: 2 });
 let clock = 0, then = performance.now(), slow = 0;
 function tick(ms) {
   const real = Math.min(.25, (ms - then) / 1000), dt = Math.max(0, real);
