@@ -51,7 +51,7 @@
     {
       "type": "about",
       "id": "about",
-      "text": "I learn by building. Pick an idea, break it, fix it, ship it, then find out why it worked.",
+      "text": "I build by picking an idea, breaking it, fixing it and shipping it. Then I find out why it worked.",
       "fields": [
         {
           "label": "CGPA after first year",
