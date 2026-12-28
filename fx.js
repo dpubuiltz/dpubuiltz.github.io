@@ -106,7 +106,7 @@ const shapes = {
   },
   digit: N => { // pixels in, two hidden layers, one answer out
     const g = ['..####..', '.##..##.', '.....##.', '...###..', '.....##.', '.....##.', '.##..##.', '..####..'], nodes = [], edges = [], on = [], ids = [];
-    g.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') on.push([-1.3, .84 - y * .24, (x - 3.5) * .24]); }));
+    g.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') on.push([-1.3, .84 - y * .24, (3.5 - x) * .24]); }));
     [[-.35, 4], [.45, 4]].forEach(([x, n], l) => { ids[l] = []; for (let i = 0; i < n * n; i++) { ids[l].push(nodes.length); nodes.push({ p: [x, ((i / n | 0) - 1.5) * .42, (i % n - 1.5) * .42], r: .05 }); } });
     ids[2] = []; for (let i = 0; i < 10; i++) { ids[2].push(nodes.length); nodes.push({ p: [1.25, .99 - i * .22, 0], r: i === 3 ? .085 : .05, h: i === 3 ? 1.95 : 0 }); }
     for (const p of on) { nodes.push({ p, r: .001 }); edges.push([nodes.length - 1, ids[0][R() * 16 | 0], 0]); }
