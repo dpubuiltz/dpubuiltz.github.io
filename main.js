@@ -7,7 +7,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 /* content */
 const day = D.leetcodeStart ? Math.floor((Date.now() - new Date(D.leetcodeStart + 'T00:00')) / 864e5) + 1 : 0; if (day > 0) D.projects.find(p => p.shape === 'year').status = `Day ${Math.min(day, 365)} of 365`;
 const cards = D.projects.map(p => `<section class="proj" data-k="${esc(p.shape)}"><div><span class="st">${esc(p.status)}</span><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>${p.url ? `<a class="go" href="${esc(p.url)}">${esc(p.link || 'Open it')}</a>` : ''}</div></section>`);
-cards.splice(-1, 0, `<section class="plan" id="plan" data-k="plan" style="--n:${D.plan.length}"><div><h2>Building next</h2><p>${esc(D.planNote)}</p><ol>${D.plan.map(p => `<li><h3><button>${esc(p.title)}</button></h3><div><div><p>${esc(p.text)}</p><span>${esc(p.tools)}</span></div></div></li>`).join('')}</ol></div></section>`);
+cards.push(`<section class="plan" id="plan" data-k="plan" style="--n:${D.plan.length}"><div><h2>Building next</h2><p>${esc(D.planNote)}</p><ol>${D.plan.map(p => `<li><h3><button>${esc(p.title)}</button></h3><div><div><p>${esc(p.text)}</p><span>${esc(p.tools)}</span></div></div></li>`).join('')}</ol></div></section>`);
 $('#work').innerHTML = cards.join('');
 $('#pit').innerHTML = D.skills.map(s => `<li>${esc(s)}</li>`).join('');
 $('#years').innerHTML = D.journey.map(j => `<li class="${j.year === 'Next' ? 'next' : ''}"><b>${esc(j.year)}</b><div><h3>${esc(j.title)}</h3><p>${esc(j.text)}</p></div></li>`).join('');
@@ -62,7 +62,7 @@ try {
     name: (w, a) => ({ o: [0, 0, 0], r: [0, 0, 0], sc: a * 1.6, d: .95 }),
     net: (w, a) => ({ o: w ? [a * .7, .05, -.3] : [0, .1, -.9], r: [.15, -.5, 0], sc: w ? 1.15 : .9, d: w ? .6 : .5, y: .16 }),
     crates: (w, a) => ({ o: w ? [a * .78, -.05, 0] : [0, .62, -.3], r: [.42, .62, 0], sc: w ? 1.02 : Math.min(.72, a * 1.25), d: 1, y: .12 }),
-    tree: (w, a) => ({ o: w ? [a * .92, .06, -.1] : [0, .62, -.3], r: [.16, .3, 0], sc: w ? 1.08 : Math.min(.8, a * 1.35), d: 1, y: .2 }),
+    tree: (w, a) => ({ o: w ? [a * .92, .06, -.1] : [0, .84, -.3], r: [.16, .3, 0], sc: w ? 1.08 : Math.min(.72, a * 1.2), d: 1, y: .2 }),
     land: (w, a) => ({ o: w ? [a * .98, -.1, 0] : [0, .62, -.2], r: [.55, .55, 0], sc: w ? .84 : Math.min(.68, a * 1.1), d: 1, y: .08 }),
     door: (w, a) => ({ o: w ? [a * .74, 0, .1] : [0, .78, -.4], r: [.1, -.42, 0], sc: w ? 1.12 : .6, d: 1.05, y: .05 }),
     dust: (w, a) => ({ o: [0, 0, 0], r: [.1, .4, 0], sc: Math.max(1, a * .75), d: .42, y: .03 }),

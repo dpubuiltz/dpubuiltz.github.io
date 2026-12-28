@@ -8,23 +8,22 @@ window.DATA = {
   // The day you started, like "2026-12-28". Fill it in and the LeetCode panel shows "Day 12 of 365".
   leetcodeStart: "",
 
-  // One full-screen panel each. shape: "crates" | "year" | "land" | "door"
+  // One full-screen panel each. shape: "crates" | "tree" | "year" | "land" | "door"
   projects: [
     { title: "AI Smart Inventory", status: "In progress", shape: "crates",
       text: "An inventory manager with AI inside the everyday workflow, so running low gets noticed before running out." },
+    { title: "Algorithm visualiser", status: "Live", shape: "tree",
+      text: "Watch sorting, searching and graph algorithms run one step at a time, next to the Python behind them. Try it with your own numbers.", url: "visualiser/", link: "Open it" },
     { title: "365 days of LeetCode", status: "Ongoing", shape: "year",
       text: "One problem every day for a year. Each bead on the coil is a day, and each turn is a month." },
     { title: "This website", status: "Live", shape: "land",
-      text: "A small neural network learned my name and placed every particle in it. This is what learning looks like: rolling downhill to the lowest point. Made with AI-assisted development." },
-    { title: "Your internship project", status: "Open", shape: "door",
-      text: "I'm looking for a first internship where I can ship real features and learn how production teams work.", url: "#contact", link: "Talk to me" }
+      text: "A small neural network learned my name and placed every particle in it. This is what learning looks like: rolling downhill to the lowest point. Made with AI-assisted development." }
   ],
 
   // The planner. When one is under way, move it up into projects.
-  // shape: "tree" | "chart" | "digit" | "pages" | "code" | "hand" | "globe" | "voice"
-  planNote: "Eight projects on my list, easiest first. I'll take them one at a time.",
+  // shape: "chart" | "digit" | "pages" | "code" | "hand" | "globe" | "voice"
+  planNote: "Seven projects on my list, easiest first. I'll take them one at a time.",
   plan: [
-    { title: "Algorithm visualiser", shape: "tree", tools: "JavaScript", text: "Watch sorting, searching and graph algorithms run one step at a time." },
     { title: "Stock forecaster", shape: "chart", tools: "Python, MySQL, scikit-learn", text: "Predicts the day each item runs out. It plugs into AI Smart Inventory." },
     { title: "Neural net from scratch", shape: "digit", tools: "Python, NumPy", text: "Reads handwritten digits with no AI library, so I know what every line does." },
     { title: "Ask my notes", shape: "pages", tools: "Python, Claude API", text: "Ask a question about my lecture PDFs and get the answer with its page number." },
@@ -39,7 +38,7 @@ window.DATA = {
   journey: [
     { year: "2025", title: "Started B.Tech in CSE (AI & ML)", text: "Gayatri Vidya Parishad College for Degree and PG Courses, Visakhapatnam." },
     { year: "2026", title: "Finished first year with an 8.42 CGPA", text: "Then started second year, opened the dpubuiltz GitHub and began the inventory system." },
-    { year: "Next", title: "First internship", text: "With 365 days of LeetCode on the way there." },
+    { year: "Next", title: "365 days of LeetCode", text: "And the projects on my list, one at a time." },
     { year: "2029", title: "Graduate", text: "With real software behind the degree." }
   ]
 };

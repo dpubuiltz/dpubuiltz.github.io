@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Algorithm visualiser (dpubuiltz)</title>
+<meta name="description" content="Watch sorting, searching and graph algorithms run one step at a time, next to the Python behind them. Use your own numbers.">
+<meta property="og:title" content="Algorithm visualiser">
+<meta property="og:description" content="Watch sorting, searching and graph algorithms run one step at a time, next to the Python behind them.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dpubuiltz.github.io/visualiser/">
+<meta property="og:image" content="https://dpubuiltz.github.io/visualiser/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://dpubuiltz.github.io/visualiser/">
+<meta name="theme-color" content="#03040b">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="light" aria-hidden="true"></canvas>
+<canvas id="words" aria-hidden="true"></canvas>
+<header>
+  <a class="logo" href="../" aria-label="Back to dpubuiltz">dpubuiltz</a>
+  <nav id="pick" aria-label="Algorithms"></nav>
+</header>
+<main>
+  <section class="head">
+    <h1 id="name"></h1>
+    <p id="idea"></p>
+    <dl id="facts"></dl>
+  </section>
+  <div id="stage"><div id="hits"></div></div>
+  <div class="told"><p id="say"></p><p id="hint"></p></div>
+  <section class="deck" aria-label="Controls">
+    <div class="keys">
+      <button id="back" type="button" aria-label="One step back"><svg viewBox="0 0 24 24"><path d="M18 6v12l-9-6zM6 6h2v12H6z"/></svg></button>
+      <button id="play" type="button" aria-label="Play" data-state="play">
+        <svg class="play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg>
+        <svg class="pause" viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>
+        <svg class="again" viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.6 4.7l2 .7A5 5 0 1 0 12 7v3L7.500 6.200 12 2.400z"/></svg>
+      </button>
+      <button id="next" type="button" aria-label="One step forward"><svg viewBox="0 0 24 24"><path d="M6 6v12l9-6zM16 6h2v12h-2z"/></svg></button>
+    </div>
+    <div id="strip"><canvas></canvas><canvas></canvas><input id="seek" type="range" min="0" max="1" step="1" value="0" aria-label="Step"></div>
+    <p class="count"><span id="count"></span><span id="score"></span></p>
+    <div class="set">
+      <label>Speed <input id="speed" type="range" min="0" max="100" value="38"></label>
+      <label>Size <input id="size" type="range" min="4" max="40" value="16"></label>
+      <label class="nums order">Start from <select id="order"><option value="random">Random order</option><option value="nearly">Nearly sorted</option><option value="reversed">Reversed</option><option value="few">Lots of repeats</option></select></label>
+      <label class="nums grow">Your numbers <input id="list" type="text" inputmode="text" autocomplete="off" spellcheck="false"></label>
+      <label class="find">Look for <input id="target" type="text" inputmode="numeric" autocomplete="off"></label>
+      <button id="new" type="button">New numbers</button>
+      <button id="sound" type="button" aria-pressed="false">Sound</button>
+      <p id="oops" role="status"></p>
+    </div>
+  </section>
+  <aside aria-label="Code">
+    <pre id="code" tabindex="0" aria-label="Python code"></pre>
+    <dl id="watch"></dl>
+    <ol id="board"></ol>
+    <p id="practise"></p>
+    <p class="made"><a href="https://github.com/dpubuiltz/dpubuiltz.github.io/tree/main/visualiser">How it works</a></p>
+  </aside>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
