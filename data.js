@@ -8,14 +8,14 @@ window.DATA = {
   // The day you started, like "2026-12-28". Fill it in and the LeetCode panel shows "Day 12 of 365".
   leetcodeStart: "",
 
-  // One full-screen panel each. shape: "tree" | "year" | "land" | "cards"
+  // One full-screen panel each. shape: "dust" | "tree" | "year" | "land" | "cards". clip: a looping picture of the real thing
   projects: [
-    { title: "Algorithm visualiser", status: "Live", shape: "tree",
+    { title: "Algorithm visualiser", status: "Live", shape: "dust", clip: "visualiser/clip",
       text: "Watch sorting, searching and graph algorithms run one step at a time, next to the Python behind them. Try it with your own numbers.", url: "visualiser/", link: "Open it" },
     { title: "365 days of LeetCode", status: "Ongoing", shape: "year",
       text: "One problem every day for a year. Each bead on the coil is a day, and each turn is a month." },
     { title: "This website", status: "Live", shape: "land",
-      text: "A small neural network learned my name and placed every particle in it. This is what learning looks like: rolling downhill to the lowest point. Made with AI-assisted development." },
+      text: "Everything moving behind these words is drawn point by point, with my own WebGL code and no 3D library. Made with AI-assisted development.", url: "https://github.com/dpubuiltz/dpubuiltz.github.io", link: "See the code" },
     { title: "LeetCode coach", status: "Next up", shape: "cards",
       text: "Remembers the problems I struggled with, and brings each one back just before I forget it. Planned in Python and MySQL." }
   ],

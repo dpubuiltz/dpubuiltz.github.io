@@ -1,6 +1,5 @@
-/* One particle world behind the whole page. Every particle has a place in every shape;
-   scrolling moves it from one to the next. The name comes from a small neural network
-   that was trained to draw it: the intro replays what it believed at each step. */
+/* One field of particles behind the whole page. Every particle has a place in every shape,
+   and scrolling moves it from one to the next. */
 (() => {
 const VS = `#version 300 es
 precision highp float;
@@ -8,11 +7,11 @@ layout(location=0) in vec4 a;layout(location=1) in vec4 b;layout(location=2) in 
 uniform float t,mx,asp,px,dim,amt,fly;uniform vec2 sc,m,mv;uniform vec4 oA,oB;uniform vec3 sk;uniform vec3 rA,rB;uniform float spA,spB;
 out vec4 col;out float soft;
 vec3 rot(vec3 p,vec3 r){float c=cos(r.y),q=sin(r.y);p.xz=mat2(c,-q,q,c)*p.xz;c=cos(r.x);q=sin(r.x);p.yz=mat2(c,-q,q,c)*p.yz;c=cos(r.z);q=sin(r.z);p.xy=mat2(c,-q,q,c)*p.xy;return p;}
-vec3 spin(vec3 p,float k){float r=length(p.xz),an=k*t/(.25+r*r);float c=cos(an),q=sin(an);if(abs(p.y)<.09)p.xz=mat2(c,-q,q,c)*p.xz;return p;}
+vec3 swell(vec3 p,float k){p.y+=k*(.17*sin(p.x*.9+p.z*.55+t*.785)+.10*sin(p.x*1.7-p.z*1.1-t*.785)+.035*sin(p.x*3.6+p.z*2.3+t*1.571));return p;}
 vec3 flow(vec3 p){return vec3(sin(p.y*2.3+t*.4)+cos(p.z*3.1-t*.3),sin(p.z*2.1+t*.35)+cos(p.x*2.7+t*.2),sin(p.x*2.5-t*.3)+cos(p.y*2.9+t*.4));}
 void main(){
  float k=clamp(mx*1.42-s.x*.42,0.,1.);k=k*k*k*(k*(k*6.-15.)+10.);
- vec3 A=rot(spin(a.xyz,spA)*sc.x,rA)+oA.xyz,B=rot(spin(b.xyz,spB)*sc.y,rB)+oB.xyz;
+ vec3 A=rot(swell(a.xyz,spA)*sc.x,rA)+oA.xyz,B=rot(swell(b.xyz,spB)*sc.y,rB)+oB.xyz;
  float mid=sin(k*3.14159);vec3 p=mix(A,B,k);
  vec3 f=flow(p*1.15+s.yzw*.35);p+=f*mid*(.07+.08*s.y*s.y)+f*.003;
  p+=(s.yzw-.5)*mid*.14;
@@ -111,6 +110,7 @@ const shapes = {
     if (q < .84) return [...add([Math.cos(a) * 1.02, 0, Math.sin(a) * 1.02], ball(.01)), 1 + a / 6.2832 * .999];
     const p = ball(.44 + .05 * Math.sin(a * 6)); return p; }),
   dust: N => fill(N, () => { const p = ball(1); const r = .6 + 3.2 * Math.cbrt(R()); return [p[0] * r * 1.7, p[1] * r, p[2] * r * .9 - .6, R() < .015 ? .9 : 0]; }),
+  field: N => fill(N, () => [(R() * 2 - 1) * 5.6, 0, 2 - Math.floor(R() * 58) * .13, 0]), // long lines, set rolling by the shader
   net: N => {
     const l = [6, 10, 12, 10, 4], nodes = [], edges = [], at = [];
     l.forEach((n, i) => { at.push(nodes.length); for (let j = 0; j < n; j++) { const a = j / n * 6.2832 + i * .4, r = .35 + n * .062; nodes.push({ p: [(i - 2) * .68, Math.cos(a) * r, Math.sin(a) * r] }); } });
@@ -148,15 +148,7 @@ const shapes = {
       return [(R() * 2 - 1) * 2.4, R() * 2.6 - 1, R() * 2 - 1.2]; });
   }
 };
-const fromNet = (N, d, W, H, f, deep) => {
-  const at = (x, y) => d[(((f / 5 | 0) * H + y) * W * 5 + (f % 5) * W + x) * 4], ok = [];
-  for (let y = 1; y < H - 2; y++) for (let x = 1; x < W - 2; x++) if (Math.max(at(x, y), at(x + 1, y), at(x, y + 1), at(x + 1, y + 1)) > 127) ok.push([x, y]);
-  if (!ok.length) return shapes.dust(N);
-  return fill(N, () => { for (let k = 0; ; k++) { const [x, y] = ok[R() * ok.length | 0], a = R(), b = R(), v = (at(x, y) * (1 - a) + at(x + 1, y) * a) * (1 - b) + (at(x, y + 1) * (1 - a) + at(x + 1, y + 1) * a) * b;
-    if (v < 127.5 && k < 40) continue; const edge = v < 141; if (!edge && R() < .72 && k < 40) continue;
-    return [(x + a + .5) / W * 2 - 1, -((y + b + .5) / H * 2 - 1) * H / W, (R() * 2 - 1) * deep, R() < .012 ? 1 : 0]; } });
-};
-return { shapes, fromNet };
+return { shapes };
 };
 const G = geo();
 
@@ -164,29 +156,23 @@ window.FX = class {
   constructor(cv, N, { dpr = 1.5, still = false } = {}) {
     const g = this.g = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: still }); if (!g) throw Error('no webgl2');
     this.hdr = !!(g.getExtension('EXT_color_buffer_float') || g.getExtension('EXT_color_buffer_half_float')); g.getExtension('OES_texture_float_linear');
-    Object.assign(this, { cv, N, n: N, dpr, m: [9, 9], M: [9, 9], mv: [0, 0], amt: 0, over: 0, buf: {}, trail: .6, dt: 1, sk: [0, 0, 9], warp: 0, tall: null });
+    Object.assign(this, { cv, N, n: N, dpr, m: [9, 9], M: [9, 9], mv: [0, 0], amt: 0, over: 0, buf: {}, trail: .6, dt: 1, sk: [0, 0, 9], warp: 0, ready: true });
     const mk = (v, f) => { const P = g.createProgram(); [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]].forEach(([k, s]) => { const h = g.createShader(k); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(h)); g.attachShader(P, h); }); if (v === QV) g.bindAttribLocation(P, 0, 'p'); g.linkProgram(P); const c = {}; return { P, u: n => c[n] ??= g.getUniformLocation(P, n) }; };
     this.pt = mk(VS, FS); this.fade = mk(QV, FADE); this.blur = mk(QV, BLUR); this.out = mk(QV, OUT);
     this.quad = g.createVertexArray(); g.bindVertexArray(this.quad); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
     this.va = g.createVertexArray(); g.bindVertexArray(this.va); const sd = new Float32Array(N * 4).map(Math.random); this.up(sd, 's'); g.enableVertexAttribArray(0); g.enableVertexAttribArray(1); g.enableVertexAttribArray(2); g.vertexAttribPointer(2, 4, g.FLOAT, false, 0, 0);
     this.up(G.shapes.dust(N), 'dust'); if (still) return;
-    try { this.w = new Worker(URL.createObjectURL(new Blob([`const G=(${geo})();onmessage=({data:{k,N,a}})=>{const d=a?G.fromNet(N,...a):G.shapes[k](N);postMessage({k,d},[d.buffer])}`]))); this.w.onmessage = ({ data: { k, d } }) => { this.up(d, k); this.wait?.[k]?.(); }; this.w.onerror = () => { this.w = null; for (const k in this.wait) this.wait[k](1); }; } catch { this.w = null; }
+    try { this.w = new Worker(URL.createObjectURL(new Blob([`const G=(${geo})();onmessage=({data:{k,N}})=>{const d=G.shapes[k](N);postMessage({k,d},[d.buffer])}`]))); this.w.onmessage = ({ data: { k, d } }) => { this.up(d, k); }; this.w.onerror = () => { this.w = null; }; } catch { this.w = null; }
   }
   up(d, k) { const g = this.g; this.buf[k] ||= g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, this.buf[k]); g.bufferData(g.ARRAY_BUFFER, d, g.STATIC_DRAW); }
   /* build a shape in the worker; draw() makes it on the spot if it is needed sooner */
   ask(k) { if (this.w && !this.buf[k]) this.w.postMessage({ k, N: this.N }); }
   need(k) { if (!this.buf[k] && G.shapes[k]) this.up(G.shapes[k](this.N), k); return this.buf[k]; }
-  net(k, a) { return this.w ? new Promise(r => { (this.wait ||= {})[k] = bad => { if (bad) this.up(G.fromNet(this.N, ...a), k); r(); }; this.w.postMessage({ k, N: this.N, a }); }) : this.up(G.fromNet(this.N, ...a), k); }
-  async name() {
-    const tall = this.asp < .8; if (this.tall === tall) return; this.tall = tall;
-    const i = new Image(); i.src = tall ? 'tall.webp' : 'wide.webp'; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0);
-    const d = x.getImageData(0, 0, c.width, c.height).data, W = i.width / 5, H = i.height / 6; await Promise.all([[2, 'n0', .5], [9, 'n1', .22], [29, 'name', .045]].map(([f, k, z]) => this.net(k, [d, W, H, f, z]))); this.ready = true;
-  }
   size() {
     const { cv, g } = this, s = Math.min(devicePixelRatio || 1, this.dpr), w = Math.round(cv.clientWidth * s), h = Math.round(cv.clientHeight * s); if (!w || !h) return; this.asp = w / h; if (w === cv.width && h === cv.height && this.T) return;
     cv.width = w; cv.height = h; this.s = h / 900; this.T?.forEach(t => { g.deleteTexture(t.t); g.deleteFramebuffer(t.f); });
     const mk = (a, b) => { const t = g.createTexture(); a = Math.max(2, a | 0); b = Math.max(2, b | 0); g.bindTexture(g.TEXTURE_2D, t); this.hdr ? g.texImage2D(g.TEXTURE_2D, 0, g.RGBA16F, a, b, 0, g.RGBA, g.HALF_FLOAT, null) : g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, a, b, 0, g.RGBA, g.UNSIGNED_BYTE, null); for (const [p, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, p, v); const f = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, t, 0); g.clearColor(0, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT); return { t, f, w: a, h: b }; };
-    this.T = [mk(w, h), mk(w, h), mk(w / 4, h / 4), mk(w / 4, h / 4),]; this.name();
+    this.T = [mk(w, h), mk(w, h), mk(w / 4, h / 4), mk(w / 4, h / 4),];
   }
   pass(p, src, dst, set) { const g = this.g; g.useProgram(p.P); g.bindFramebuffer(g.FRAMEBUFFER, dst?.f || null); g.viewport(0, 0, dst?.w || this.cv.width, dst?.h || this.cv.height); src.forEach((t, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t.t); g.uniform1i(p.u('ABC'[i]), i); }); set?.(p.u); g.bindVertexArray(this.quad); g.drawArrays(g.TRIANGLES, 0, 3); }
   /* a, b: scenes {k, o:[x,y,z], r:[x,y,z], sc, sp, d} */

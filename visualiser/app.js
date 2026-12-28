@@ -126,7 +126,7 @@ function stand() {
   if (now.sound && now.playing) sing(step, list);
 
   // Words change at most a few times a second, so they can be read while it runs fast.
-  if (!now.playing || clock - told > .28 || now.at === last()) {
+  if (!now.playing || clock - told > (now.film ? 0 : .28) || now.at === last()) {
     told = clock;
     const parts = step.say.split(/\[([lmd]):([^\]]*)\]/);
     $('#say').replaceChildren(...parts.map((p, i) => (i % 3 === 0 ? p : i % 3 === 1 ? '' : make('b', { className: parts[i - 1], textContent: p }))).filter(Boolean));
