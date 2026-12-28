@@ -11,25 +11,25 @@ vec3 rot(vec3 p,vec3 r){float c=cos(r.y),q=sin(r.y);p.xz=mat2(c,-q,q,c)*p.xz;c=c
 vec3 spin(vec3 p,float k){float r=length(p.xz),an=k*t/(.25+r*r);float c=cos(an),q=sin(an);if(abs(p.y)<.09)p.xz=mat2(c,-q,q,c)*p.xz;return p;}
 vec3 flow(vec3 p){return vec3(sin(p.y*2.3+t*.4)+cos(p.z*3.1-t*.3),sin(p.z*2.1+t*.35)+cos(p.x*2.7+t*.2),sin(p.x*2.5-t*.3)+cos(p.y*2.9+t*.4));}
 void main(){
- float k=clamp(mx*1.55-s.x*.55,0.,1.);k=k*k*(3.-2.*k);
+ float k=clamp(mx*1.42-s.x*.42,0.,1.);k=k*k*k*(k*(k*6.-15.)+10.);
  vec3 A=rot(spin(a.xyz,spA)*sc.x,rA)+oA.xyz,B=rot(spin(b.xyz,spB)*sc.y,rB)+oB.xyz;
  float mid=sin(k*3.14159);vec3 p=mix(A,B,k);
- vec3 f=flow(p*1.15+s.yzw*.35);p+=f*mid*(.24+.4*s.y*s.y)+f*.006;
- p+=(s.yzw-.5)*mid*.5;
+ vec3 f=flow(p*1.15+s.yzw*.35);p+=f*mid*(.12+.16*s.y*s.y)+f*.005;
+ p+=(s.yzw-.5)*mid*.14;
  p.z+=fly*(1.5+s.y*2.6);p.xy*=1.+fly*s.z*1.1;
  float D=4.-p.z;vec2 q=p.xy*2.5/D;q.x/=asp;
  vec2 d=(q-m)*vec2(asp,1.);float e=exp(-dot(d,d)*16.)*amt;
  vec2 dir=normalize(d+1e-4);vec2 sw=vec2(-dir.y,dir.x);
  q+=(dir*.13+sw*.11*sin(t*1.7+s.x*6.)+mv*(.35+s.y))*e*(.35+s.z)/vec2(asp,1.);
- vec2 kd=(q-sk.xy)*vec2(asp,1.);float kl=length(kd)+1e-4,ring=sk.z<3.?exp(-pow((kl-sk.z*1.7)*5.5,2.))*exp(-sk.z*1.35):0.;q+=kd/kl*ring*(.1+.34*s.z*s.z)/vec2(asp,1.);
+ vec2 kd=(q-sk.xy)*vec2(asp,1.);float kl=length(kd)+1e-4,ring=sk.z<3.?exp(-pow((kl-sk.z*1.15)*4.,2.))*exp(-sk.z*1.1):0.;q+=kd/kl*ring*(.05+.13*s.z*s.z)/vec2(asp,1.);
  gl_Position=vec4(q,0.,1.);if(D<.25)gl_Position=vec4(3.,3.,3.,1.);
- float coc=abs(D-4.)*.55+e*1.2+mid*.5+fly*2.;
+ float coc=abs(D-4.)*.55+e*1.2+mid*.22+fly*1.4;
  float z=px*(1.05+s.w*1.1)*4./max(D,.6);float big=z*(1.+coc*1.5);gl_PointSize=min(big,px*26.);
- float w0=mix(a.w,b.w,step(.5,k)),heat=mix(min(a.w,1.),min(b.w,1.),k),com=w0>1.?exp(-fract(t*.32-(w0-1.))*7.)*(1.-mid):0.;
- float pulse=.72+.5*pow(max(0.,.5+.5*sin(p.x*2.6-t*2.1+p.y*1.3)),6.)+.35*step(.985,s.w)*sin(t*4.+s.y*40.);
+ float w0=mix(a.w,b.w,step(.5,k)),heat=mix(min(a.w,1.),min(b.w,1.),k),com=w0>1.?exp(-fract(t*.2-(w0-1.))*7.)*(1.-mid):0.;
+ float pulse=.72+.5*pow(max(0.,.5+.5*sin(p.x*2.6-t*2.1+p.y*1.3)),6.)+.22*step(.985,s.w)*sin(t*1.8+s.y*40.);
  vec3 lo=vec3(.045,.13,1.),hi=vec3(.50,.74,1.),ho=vec3(1.,.20,.07);
  vec3 c=mix(lo,hi,clamp(s.y*s.y*.95+(p.z)*.22+e*.8,0.,1.));c=mix(c,vec3(1.,.62,.42)*1.5,com);c=mix(c,mix(ho*1.7,vec3(1.9,1.1,.7),com),clamp(heat+mid*step(.93,s.z)*.9,0.,1.));
- float w=dim*pulse*(1.+e*1.4+heat*(w0>1.?-.35:.5)+com*5.+ring*2.6)/(1.+coc*coc*3.2+coc*1.6);col=vec4(c*w,1.);soft=clamp(coc,0.,1.);
+ float w=dim*pulse*(1.+e*1.4+heat*(w0>1.?-.35:.5)+com*3.6+ring*1.1)/(1.+coc*coc*3.2+coc*1.6);col=vec4(c*w,1.);soft=clamp(coc,0.,1.);
 }`;
 const FS = `#version 300 es
 precision highp float;in vec4 col;in float soft;uniform float gain;out vec4 o;
@@ -67,17 +67,19 @@ precision highp float;in vec2 u;uniform sampler2D A;uniform float k;out vec4 o;v
 const OUT = `#version 300 es
 precision highp float;in vec2 u;uniform sampler2D A,B,C;uniform float t,ca,asp,ray,rs,fl;uniform vec2 lt;out vec4 o;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-void main(){vec2 v=u-.5;float r=dot(v,v);vec2 e=v*(.0012+r*.009)*ca;
+void main(){vec2 v=u-.5;float r=dot(v,v);vec2 e=v*(.0005+r*.004)*ca;
  vec3 c=vec3(texture(A,u+e).r,texture(A,u).g,texture(A,u-e).b);
- c+=texture(B,u).rgb*.5+texture(C,u).rgb*.95;
+ c+=texture(B,u).rgb*.42+texture(C,u).rgb*.68;
  if(ray>.01){vec2 d=(u-lt)*.052,q=u-d*h(u*511.+fract(t))*1.;vec3 g=vec3(0);float w=1.;for(int i=0;i<18;i++){g+=texture(B,q).rgb*w;q-=d;w*=.93;}c+=g*ray*.085;}
- vec3 an=vec3(0);for(int i=-5;i<=5;i++){an+=max(texture(C,u+vec2(float(i)*.045,0.)).rgb-.10,0.)*exp(-float(i*i)*.09);}c+=an*vec3(.16,.32,1.)*.10;
+ vec3 an=vec3(0);for(int i=-5;i<=5;i++){an+=max(texture(C,u+vec2(float(i)*.045,0.)).rgb-.10,0.)*exp(-float(i*i)*.09);}c+=an*vec3(.16,.32,1.)*.05;
  if(rs>.01&&u.y<fl){float d=fl-u.y,z=1.-d/fl;vec2 q=vec2(u.x+(sin(d*210./(1.+d*9.)+t*1.6)+sin(d*90.-t*2.3+u.x*9.))*.0022*(1.+d*16.),fl+d*1.12);
-  vec3 m=texture(A,q).rgb*.55+texture(B,q).rgb*1.1+texture(C,q).rgb*.5;c+=m*rs*z*z*.62;c+=vec3(.05,.10,.34)*exp(-d*70.)*rs*exp(-v.x*v.x*9.);}
+  vec3 m=texture(A,q).rgb*.55+texture(B,q).rgb*1.1+texture(C,q).rgb*.5;c+=m*rs*z*z*.46;c+=vec3(.05,.10,.34)*exp(-d*70.)*rs*exp(-v.x*v.x*9.);}
  vec2 g=v*vec2(asp,1.);c+=vec3(.006,.012,.05)*exp(-dot(g,g)*2.2);
  c*=1.-r*.75;c=1.-exp(-c*1.5);c=pow(c,vec3(.88));
- c+=(h(u*917.+fract(t)*3.)-.5)*.03;o=vec4(c+vec3(.010,.012,.022),1.);}`;
+ c+=(h(u*917.+fract(t)*3.)-.5)*.018;o=vec4(c+vec3(.010,.012,.022),1.);}`;
 
+/* the shapes, as plain maths, so a worker can build them without holding up the page */
+const geo = () => {
 const R = (() => { let s = 7; return () => (s = s * 16807 % 2147483647) / 2147483647; })();
 const V = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 const ball = r => { const z = R() * 2 - 1, a = R() * 6.2832, q = Math.sqrt(1 - z * z); return [q * Math.cos(a) * r, z * r, q * Math.sin(a) * r]; };
@@ -91,7 +93,54 @@ const wires = (N, nodes, edges, share, nr, er) => {
   });
 };
 
+const clampi = (v, a, b) => Math.min(b, Math.max(a, v));
 const shapes = {
+  year: N => { // 365 beads on a coil of twelve turns
+    const at = u => { const a = u * 75.398, r = .92 + .1 * Math.sin(u * 3.1416); return [Math.cos(a) * r, u * 2.3 - 1.15, Math.sin(a) * r]; };
+    return fill(N, () => { if (R() < .16) { const u = R(); return [...add(at(u), ball(.006 * R())), 1 + u * .999]; } return add(at((R() * 365 | 0) / 364), ball(.034 * Math.cbrt(.4 + .6 * R()))); });
+  },
+  chart: N => { // stock so far, then the forecast
+    const h = [1.5, 1.32, 1.4, 1.12, 1.2, .9, .82, .6, .42, .26], X = i => (i - 4.5) * .29, top = x => { const i = clampi((x / .29) + 4.5, 0, 8.999), k = i | 0; return -.8 + h[k] + (h[k + 1] - h[k]) * (i - k); };
+    return fill(N, () => { const q = R(); if (q < .13) { const u = R(), x = X(0) + u * 2.61; return [...add([x, top(x) + .24, .2], ball(.016 * R())), 1 + u * .999]; } if (q < .17) { const x = R() * 3.2 - 1.6; return [x, -.8, R() * 1 - .5]; }
+      const i = R() * 10 | 0, s = [0, 1, 2].map(() => R() * 2 - 1), k = R() * 3 | 0; s[k] = s[k] < 0 ? -1 : 1; if (R() < .6) { const j = (k + 1 + (R() * 2 | 0)) % 3; s[j] = s[j] < 0 ? -1 : 1; } return [X(i) + s[0] * .1, -.8 + (s[1] * .5 + .5) * h[i], s[2] * .1]; });
+  },
+  digit: N => { // pixels in, two hidden layers, one answer out
+    const g = ['..####..', '.##..##.', '.....##.', '...###..', '.....##.', '.....##.', '.##..##.', '..####..'], nodes = [], edges = [], on = [], ids = [];
+    g.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') on.push([-1.3, .84 - y * .24, (x - 3.5) * .24]); }));
+    [[-.35, 4], [.45, 4]].forEach(([x, n], l) => { ids[l] = []; for (let i = 0; i < n * n; i++) { ids[l].push(nodes.length); nodes.push({ p: [x, ((i / n | 0) - 1.5) * .42, (i % n - 1.5) * .42], r: .05 }); } });
+    ids[2] = []; for (let i = 0; i < 10; i++) { ids[2].push(nodes.length); nodes.push({ p: [1.25, .99 - i * .22, 0], r: i === 3 ? .085 : .05, h: i === 3 ? 1.95 : 0 }); }
+    for (const p of on) { nodes.push({ p, r: .001 }); edges.push([nodes.length - 1, ids[0][R() * 16 | 0], 0]); }
+    for (const a of ids[0]) for (let k = 0; k < 4; k++) edges.push([a, ids[1][R() * 16 | 0], 0]); for (const a of ids[1]) { edges.push([a, ids[2][R() * 10 | 0], 0]); if (R() < .4) for (let k = 0; k < 3; k++) edges.push([a, ids[2][3], 1.4, .5]); }
+    const w = wires(N, nodes, edges, .3, .05, .004); for (let i = 0; i < N * .3; i++) { const lit = R() < .62, s = ball(1), k = R() * 3 | 0, c = lit ? on[R() * on.length | 0] : [-1.3, .84 - (R() * 8 | 0) * .24, ((R() * 8 | 0) - 3.5) * .24], e = lit ? .095 : .1; const m = [0, 1, 2].map(j => (R() * 2 - 1) * e * (j ? 1 : .3)); if (!lit) m[1 + (R() * 2 | 0)] = (R() < .5 ? -1 : 1) * e; w.set([c[0] + m[0], c[1] + m[1], c[2] + m[2], lit && R() < .75 ? .9 : 0], i * 4); }
+    return w;
+  },
+  pages: N => fill(N, () => { // lecture notes, with the answer lit up
+    const i = R() * 6 | 0, z = (i - 2.5) * .36, ox = (i - 2.5) * .16, W = .72, H = .98, q = R(); let x, y, h = 0;
+    if (q < .3) { [x, y] = R() < .42 ? [(R() * 2 - 1) * W, (R() < .5 ? -1 : 1) * H] : [(R() < .5 ? -1 : 1) * W, (R() * 2 - 1) * H]; }
+    else if (q < .4) { x = (R() * 2 - 1) * W; y = (R() * 2 - 1) * H; }
+    else { const l = R() * 11 | 0, len = .55 + .45 * Math.abs(Math.sin(l * 2.3 + i * 1.7)); const u = R(); x = -W * .82 + u * W * 1.64 * len; y = H * .82 - l * .163 + (R() - .5) * .03; if (i === 5 && (l === 4 || l === 5)) { h = 1 + (l - 4 + u) / 2.01; y += (R() - .5) * .05; } }
+    return [x + ox, y, z + Math.sin(x * 1.6 + i) * .05, h]; }),
+  code: N => { // </>
+    const seg = [[-.62, .72, -1.38, 0, 0], [-1.38, 0, -.62, -.72, 0], [.62, .72, 1.38, 0, 0], [1.38, 0, .62, -.72, 0], [-.26, -.98, .26, .98, 1]];
+    return fill(N, () => { const s = seg[R() < .26 ? 4 : R() * 4 | 0], u = R(), a = R() * 6.2832, r = .105 * (R() < .75 ? 1 : Math.sqrt(R())), dx = s[2] - s[0], dy = s[3] - s[1], l = Math.hypot(dx, dy); let k = Math.cos(a) * r, z = Math.sin(a) * r; return [s[0] + dx * u - dy / l * k, s[1] + dy * u + dx / l * k, z * 1.5, s[4] ? 1 + u * .999 : 0]; });
+  },
+  hand: N => { // 21 landmarks, the way a hand tracker sees them
+    const P = [[0, -1], [-.38, -.74], [-.68, -.42], [-.9, -.14], [-1.05, .1], [-.34, .02], [-.42, .42], [-.46, .68], [-.49, .92], [-.08, .08], [-.09, .54], [-.09, .83], [-.09, 1.1], [.17, .03], [.22, .44], [.26, .71], [.28, .95], [.4, -.1], [.53, .2], [.6, .4], [.66, .6]].map(([x, y], i) => [x, y, i % 4 === 0 && i ? .14 : i > 4 ? .04 * (i % 4) : .1]);
+    const E = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]], hot = [4, 5, 6, 7];
+    const nodes = P.map((p, i) => ({ p, r: .052, h: [0, 5, 6, 7, 8].includes(i) ? 1 + [0, 5, 6, 7, 8].indexOf(i) / 4.01 : 0 })), edges = E.flatMap(([a, b], i) => { const j = hot.indexOf(i); return Array(3).fill([a, b, j < 0 ? 0 : 1 + j / 4.01, 1 / 4.01]); });
+    const w = wires(N, nodes, edges, .42, .05, .009); for (let i = 0; i < N * .34; i++) { const [a, b] = E[R() * E.length | 0], c = ball(.125 - .035 * R()); w.set([...add(V(P[a], P[b], R()), [c[0], c[1], c[2] * .8]), 0], i * 4); } return w;
+  },
+  globe: N => { // the web, with a search crossing it
+    const on = (la, lo, r = 1.12) => [Math.cos(la) * Math.cos(lo) * r, Math.sin(la) * r, Math.cos(la) * Math.sin(lo) * r], pts = Array.from({ length: 34 }, () => on(Math.asin(R() * 1.7 - .85), R() * 6.2832)), arc = [];
+    for (let i = 0; i < 33; i++) { const a = pts[i], b = pts[i + 1], d = Math.hypot(...a.map((v, k) => v - b[k])); if (d < 1.7) arc.push([a, b, d]); }
+    return fill(N, () => { const q = R(); if (q < .5) { return R() < .5 ? on(((R() * 11 | 0) - 5) * .2618, R() * 6.2832) : on(R() * 3.1416 - 1.5708, (R() * 24 | 0) * .2618); } if (q < .62) return add(pts[R() * 34 | 0], ball(.045));
+      if (q < .74) return ball(1.1); const j = R() * arc.length | 0, [a, b, d] = arc[j], u = R(), p = V(a, b, u), l = Math.hypot(...p), r = 1.12 + Math.sin(u * 3.1416) * d * .28, hot = j < 5; return [...add(p.map(v => v / l * r), ball(.007)), hot ? 1 + (j + u) / 5.01 : 0]; });
+  },
+  voice: N => fill(N, () => { // a sentence, spoken in a circle
+    const a = R() * 6.2832, b = Math.round(a / 6.2832 * 132) / 132 * 6.2832, e = .5 + .5 * Math.sin(b * 3 + 1), amp = .06 + .52 * Math.abs(Math.sin(b * 11) * Math.cos(b * 4.5 + .6)) * (.35 + e * .65), q = R();
+    if (q < .72) { const r = 1.02, y = (R() * 2 - 1) * amp; return [Math.cos(b) * r + (R() - .5) * .012, y, Math.sin(b) * r + (R() - .5) * .012]; }
+    if (q < .84) return [...add([Math.cos(a) * 1.02, 0, Math.sin(a) * 1.02], ball(.01)), 1 + a / 6.2832 * .999];
+    const p = ball(.44 + .05 * Math.sin(a * 6)); return p; }),
   dust: N => fill(N, () => { const p = ball(1); const r = .6 + 3.2 * Math.cbrt(R()); return [p[0] * r * 1.7, p[1] * r, p[2] * r * .9 - .6, R() < .015 ? .9 : 0]; }),
   net: N => {
     const l = [6, 10, 12, 10, 4], nodes = [], edges = [], at = [];
@@ -146,23 +195,31 @@ const fromNet = (N, d, W, H, f, deep) => {
     if (v < 127.5 && k < 40) continue; const edge = v < 141; if (!edge && R() < .72 && k < 40) continue;
     return [(x + a + .5) / W * 2 - 1, -((y + b + .5) / H * 2 - 1) * H / W, (R() * 2 - 1) * deep, R() < .012 ? 1 : 0]; } });
 };
+return { shapes, fromNet };
+};
+const G = geo();
 
 window.FX = class {
   constructor(cv, N, { dpr = 1.5, still = false } = {}) {
     const g = this.g = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: still }); if (!g) throw Error('no webgl2');
     this.hdr = !!(g.getExtension('EXT_color_buffer_float') || g.getExtension('EXT_color_buffer_half_float')); g.getExtension('OES_texture_float_linear');
-    Object.assign(this, { cv, N, n: N, dpr, m: [9, 9], M: [9, 9], mv: [0, 0], amt: 0, over: 0, buf: {}, trail: .72, dt: 1, ca: 1, sk: [0, 0, 9], ray: 0, light: [.5, .5], refl: 0, floor: .33, warp: 0, hole: 0, hs: { ctr: [0, 0], zoom: 1, roll: .16, inc: .15 }, hq: 110, hd: 2, tall: null });
+    Object.assign(this, { cv, N, n: N, dpr, m: [9, 9], M: [9, 9], mv: [0, 0], amt: 0, over: 0, buf: {}, trail: .8, dt: 1, ca: 1, sk: [0, 0, 9], ray: 0, light: [.5, .5], refl: 0, floor: .33, warp: 0, hole: 0, hs: { ctr: [0, 0], zoom: 1, roll: .16, inc: .15 }, hq: 110, hd: 2, tall: null });
     const mk = (v, f) => { const P = g.createProgram(); [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]].forEach(([k, s]) => { const h = g.createShader(k); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(h)); g.attachShader(P, h); }); if (v === QV) g.bindAttribLocation(P, 0, 'p'); g.linkProgram(P); const c = {}; return { P, u: n => c[n] ??= g.getUniformLocation(P, n) }; };
     this.pt = mk(VS, FS); this.fade = mk(QV, FADE); this.blur = mk(QV, BLUR); this.out = mk(QV, OUT); this.hp = mk(QV, HOLE); this.copy = mk(QV, COPY);
     this.quad = g.createVertexArray(); g.bindVertexArray(this.quad); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-    this.va = g.createVertexArray(); g.bindVertexArray(this.va); const sd = new Float32Array(N * 4).map(R); this.up(sd, 's'); g.enableVertexAttribArray(0); g.enableVertexAttribArray(1); g.enableVertexAttribArray(2); g.vertexAttribPointer(2, 4, g.FLOAT, false, 0, 0);
-    for (const k in shapes) this.up(shapes[k](N), k);
+    this.va = g.createVertexArray(); g.bindVertexArray(this.va); const sd = new Float32Array(N * 4).map(Math.random); this.up(sd, 's'); g.enableVertexAttribArray(0); g.enableVertexAttribArray(1); g.enableVertexAttribArray(2); g.vertexAttribPointer(2, 4, g.FLOAT, false, 0, 0);
+    this.up(G.shapes.dust(N), 'dust'); if (still) return;
+    try { this.w = new Worker(URL.createObjectURL(new Blob([`const G=(${geo})();onmessage=({data:{k,N,a}})=>{const d=a?G.fromNet(N,...a):G.shapes[k](N);postMessage({k,d},[d.buffer])}`]))); this.w.onmessage = ({ data: { k, d } }) => { this.up(d, k); this.wait?.[k]?.(); }; this.w.onerror = () => { this.w = null; for (const k in this.wait) this.wait[k](1); }; } catch { this.w = null; }
   }
   up(d, k) { const g = this.g; this.buf[k] ||= g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, this.buf[k]); g.bufferData(g.ARRAY_BUFFER, d, g.STATIC_DRAW); }
+  /* build a shape in the worker; draw() makes it on the spot if it is needed sooner */
+  ask(k) { if (this.w && !this.buf[k]) this.w.postMessage({ k, N: this.N }); }
+  need(k) { if (!this.buf[k] && G.shapes[k]) this.up(G.shapes[k](this.N), k); return this.buf[k]; }
+  net(k, a) { return this.w ? new Promise(r => { (this.wait ||= {})[k] = bad => { if (bad) this.up(G.fromNet(this.N, ...a), k); r(); }; this.w.postMessage({ k, N: this.N, a }); }) : this.up(G.fromNet(this.N, ...a), k); }
   async name() {
     const tall = this.asp < .8; if (this.tall === tall) return; this.tall = tall;
     const i = new Image(); i.src = tall ? 'tall.webp' : 'wide.webp'; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0);
-    const d = x.getImageData(0, 0, c.width, c.height).data, W = i.width / 5, H = i.height / 6; [[2, 'n0', .5], [9, 'n1', .22], [29, 'name', .045]].forEach(([f, k, z]) => this.up(fromNet(this.N, d, W, H, f, z), k)); this.ready = true;
+    const d = x.getImageData(0, 0, c.width, c.height).data, W = i.width / 5, H = i.height / 6; await Promise.all([[2, 'n0', .5], [9, 'n1', .22], [29, 'name', .045]].map(([f, k, z]) => this.net(k, [d, W, H, f, z]))); this.ready = true;
   }
   size() {
     const { cv, g } = this, s = Math.min(devicePixelRatio || 1, this.dpr), w = Math.round(cv.clientWidth * s), h = Math.round(cv.clientHeight * s); if (!w || !h) return; this.asp = w / h; if (w === cv.width && h === cv.height && this.T) return;
@@ -173,10 +230,10 @@ window.FX = class {
   pass(p, src, dst, set) { const g = this.g; g.useProgram(p.P); g.bindFramebuffer(g.FRAMEBUFFER, dst?.f || null); g.viewport(0, 0, dst?.w || this.cv.width, dst?.h || this.cv.height); src.forEach((t, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t.t); g.uniform1i(p.u('ABC'[i]), i); }); set?.(p.u); g.bindVertexArray(this.quad); g.drawArrays(g.TRIANGLES, 0, 3); }
   /* a, b: scenes {k, o:[x,y,z], r:[x,y,z], sc, sp, d} */
   draw(a, b, mix, t, fly = 0) {
-    if (!this.T || !this.buf[a.k] || !this.buf[b.k]) return; const { g, T } = this, tr = Math.pow(this.trail, this.dt);
+    if (!this.T || !this.need(a.k) || !this.need(b.k)) return; const { g, T } = this, tr = Math.pow(this.trail, this.dt);
     const pm = [...this.m]; if (this.over && this.m[0] > 8) this.m = [...this.M]; this.m = this.m.map((v, i) => v + (this.M[i] - v) * .16); this.mv = this.mv.map((v, i) => v * .86 + (pm[0] > 8 ? 0 : (this.m[i] - pm[i])) * .5); this.amt += ((this.over ? 1 : 0) - this.amt) * .07;
     const [cur, old] = this.flip ? [T[1], T[0]] : [T[0], T[1]]; this.flip = !this.flip; g.disable(g.BLEND);
-    this.pass(this.fade, [old], cur, u => { g.uniform1f(u('k'), Math.pow(Math.min(.9, this.trail + (this.trail && this.warp * 5)), this.dt)); g.uniform1f(u('z'), this.warp); });
+    this.pass(this.fade, [old], cur, u => { g.uniform1f(u('k'), Math.pow(Math.min(.9, this.trail + (this.trail && this.warp * 4)), this.dt)); g.uniform1f(u('z'), this.warp); });
     if (this.hole > .01) { const H = this.hs; this.pass(this.hp, [], T[6], u => { for (const [n, v] of [['t', t], ['asp', this.asp], ['zoom', H.zoom], ['roll', H.roll], ['inc', H.inc], ['q', this.hq]]) g.uniform1f(u(n), v); g.uniform2f(u('ctr'), ...H.ctr); }); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); this.pass(this.copy, [T[6]], cur, u => g.uniform1f(u('k'), (1 - tr) * this.hole)); g.disable(g.BLEND); }
     const u = this.pt.u; g.useProgram(this.pt.P); g.bindVertexArray(this.va); [a, b].forEach((q, i) => { g.bindBuffer(g.ARRAY_BUFFER, this.buf[q.k]); g.vertexAttribPointer(i, 4, g.FLOAT, false, 0, 0); });
     const F = (n, v) => g.uniform1f(u(n), v); F('t', t); F('mx', mix); F('asp', this.asp); F('px', this.s * 1.5); F('amt', this.amt); F('fly', fly); F('spA', a.sp || 0); F('spB', b.sp || 0); F('dim', a.d + (b.d - a.d) * mix); F('gain', (1 - tr) * 1.05 * Math.sqrt(90000 / this.n) * (this.bright || 1));
@@ -184,7 +241,7 @@ window.FX = class {
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); g.drawArrays(g.POINTS, 0, this.n); g.disable(g.BLEND);
     const bl = (s, d, x, y, th) => this.pass(this.blur, [s], d, u => { g.uniform2f(u('d'), x / d.w, y / d.h); g.uniform1f(u('th'), th); });
     bl(cur, T[2], 1, 0, .02); bl(T[2], T[3], 0, 1, 0); bl(T[3], T[4], 1.2, 0, 0); bl(T[4], T[5], 0, 1.2, 0);
-    this.pass(this.out, [cur, T[3], T[5]], null, u => { g.uniform1f(u('t'), t); g.uniform1f(u('ca'), this.ca + this.warp * 90); g.uniform1f(u('ray'), this.ray); g.uniform1f(u('rs'), this.refl); g.uniform1f(u('fl'), this.floor); g.uniform2f(u('lt'), ...this.light); g.uniform1f(u('asp'), this.asp); });
+    this.pass(this.out, [cur, T[3], T[5]], null, u => { g.uniform1f(u('t'), t); g.uniform1f(u('ca'), this.ca + this.warp * 40); g.uniform1f(u('ray'), this.ray); g.uniform1f(u('rs'), this.refl); g.uniform1f(u('fl'), this.floor); g.uniform2f(u('lt'), ...this.light); g.uniform1f(u('asp'), this.asp); });
   }
 };
 })();
