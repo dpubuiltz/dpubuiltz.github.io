@@ -10,14 +10,14 @@ window.DATA = {
 
   // One full-screen panel each. shape: "dust" | "tree" | "year" | "land" | "cards". clip: a looping picture of the real thing
   projects: [
+    { title: "LeetCode coach", status: "Built", shape: "dust", clip: "coach/clip",
+      text: "Syncs the problems I solve, then brings each one back just before I forget it, with hints, a timer and a plan for my weak topics. Python and MySQL.", url: "https://github.com/dpubuiltz/leetcode-coach", link: "See the code" },
     { title: "Algorithm visualiser", status: "Live", shape: "dust", clip: "visualiser/clip",
       text: "Watch sorting, searching and graph algorithms run one step at a time, next to the Python behind them. Try it with your own numbers.", url: "visualiser/", link: "Open it" },
     { title: "365 days of LeetCode", status: "Ongoing", shape: "year",
       text: "One problem every day for a year. Each bead on the coil is a day, and each turn is a month." },
     { title: "This website", status: "Live", shape: "land",
-      text: "Everything moving behind these words is drawn point by point, with my own WebGL code and no 3D library. Made with AI-assisted development.", url: "https://github.com/dpubuiltz/dpubuiltz.github.io", link: "See the code" },
-    { title: "LeetCode coach", status: "Next up", shape: "cards",
-      text: "Remembers the problems I struggled with, and brings each one back just before I forget it. Planned in Python and MySQL." }
+      text: "Everything moving behind these words is drawn point by point, with my own WebGL code and no 3D library. Made with AI-assisted development.", url: "https://github.com/dpubuiltz/dpubuiltz.github.io", link: "See the code" }
   ],
 
   // The planner. When one is under way, move it up into projects.
@@ -37,7 +37,7 @@ window.DATA = {
 
   journey: [
     { year: "2025", title: "Started B.Tech in CSE (AI & ML)", text: "Gayatri Vidya Parishad College for Degree and PG Courses, Visakhapatnam." },
-    { year: "2026", title: "Finished first year with an 8.42 CGPA", text: "Then started second year, opened the dpubuiltz GitHub and built the algorithm visualiser." },
+    { year: "2026", title: "Finished first year with an 8.42 CGPA", text: "Then started second year, opened the dpubuiltz GitHub and built the algorithm visualiser and LeetCode coach." },
     { year: "Next", title: "365 days of LeetCode", text: "And the projects on my list, one at a time." },
     { year: "2029", title: "Graduate", text: "With real software behind the degree." }
   ]
